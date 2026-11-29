@@ -23,7 +23,7 @@
     "test:bot-policy": "bun test scripts/bot-policy.test.ts"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.0",
+    "@playwright/test": "^1.65.1",
     "@types/bun": "1.4.4",
     "@types/node": "^26.6.6",
     "dotenv": "^18.0.10",
