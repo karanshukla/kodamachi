@@ -27,13 +27,13 @@
   },
   "dependencies": {
     "@atproto-labs/fetch-node": "0.3.7",
-    "@atproto/api": "^0.32.2",
-    "@atproto/common": "^0.8.10",
-    "@atproto/identity": "^0.5.23",
+    "@atproto/api": "^0.32.7",
+    "@atproto/common": "^0.8.13",
+    "@atproto/identity": "^0.5.27",
     "@atproto/lexicon": "^0.7.18",
-    "@atproto/oauth-client-node": "^0.5.17",
+    "@atproto/oauth-client-node": "^0.5.21",
     "@atproto/syntax": "^0.7.7",
-    "@atproto/xrpc-server": "^0.13.13",
+    "@atproto/xrpc-server": "^0.13.17",
     "@aturi.to/waypoints": "0.1.4",
     "@axiomhq/pino": "^2.0.0",
     "@hono/zod-validator": "^0.9.1",
@@ -55,7 +55,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@atproto/lex-cli": "^0.10.18",
+    "@atproto/lex-cli": "^0.10.21",
     "@types/bun": "1.4.4",
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
