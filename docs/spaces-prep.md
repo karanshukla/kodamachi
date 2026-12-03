@@ -2,11 +2,10 @@
 
 Tracks the `spaces-prep` branch against atproto spaces (proposal
 [0016](https://github.com/bluesky-social/proposals/tree/main/0016-permissioned-data),
-reference PDS in [atproto#5187](https://github.com/bluesky-social/atproto/pull/5187)).
-#5187 is still a draft. Names below are checked against the
-`0.0.0-spaces-alpha-20261124235736` release on the `alpha` dist-tag (the Nov 24
-release notes); each later release ships a migration note in `alpha-migrations/` on
-that branch.
+reference PDS in [atproto#6031](https://github.com/bluesky-social/atproto/pull/6031),
+merged 2026-11-30). Spaces are in public beta. Names below are checked against the
+stable packages on `latest`: `@atproto/pds` 0.6.2, `@atproto/lex-space` 0.1.0,
+`@atproto/api` 0.33.0, `@atproto/lexicon` 0.7.23.
 
 ## Built
 
@@ -36,17 +35,23 @@ finish it:
 ## Not built, in order
 
 1. **Space-type lexicon.** Sketch in `docs/spaces/app.kodamachi.inbox.draft.json`.
-   The alpha `@atproto/lexicon` defines a `space` def (`collections`, optional `key`
-   and `title`, 1–64 chars); the `key` value is still a guess. It lives outside
-   `server/lexicons/` on purpose: the installed release has no `space` type, so
-   `bun run lexgen` and `publish-lexicons` would reject it. Move it once the tooling
-   accepts it. Every collection a space type lists must be a record lexicon that
-   consumers can resolve, or their `lex install` fails, so publish
-   `app.kodamachi.inbox.question` before the space type.
+   `@atproto/lexicon` 0.7.23 parses its `space` def (`collections`, optional `key`
+   and `title`, 1–64 chars); the `key` value is still a guess. It still lives outside
+   `server/lexicons/` because `bun run lexgen` (`lex gen-server`, `@atproto/lex-cli`
+   0.10.23) throws on a `space` def. Only `lex build` in `@atproto/lex` generates
+   `l.space()` schemas, and `lex-space`'s typed helpers need those, so moving it in
+   means moving codegen to `@atproto/lex`. `publish-lexicons` publishes only
+   `message.json` today and needs extending. Every collection a space type lists must
+   be a record lexicon that consumers can resolve, or their `lex install` fails, so
+   publish `app.kodamachi.inbox.question` before the space type.
 2. **Bot DID**, provisioned, with the write grant on its own account and only the
    manage grant requested of recipients at sign-in (#228 acceptance criteria). Space
    routes refuse app-password sessions, so the bot signs in with OAuth or its full
-   password, unlike `publish-lexicons`.
+   password, unlike `publish-lexicons`. Its DID document must publish an
+   `#atproto_kem` key, since a repo host MACs what it serves with the author's KEM
+   key. Bluesky-hosted PDSes are still publishing these: on 2026-12-03 the host for
+   `bsky.app` reported 121,164 of 494,414 accounts done (`spacesMigration` in
+   `/xrpc/_health`). Check the bot's and recipients' DID documents before cutover.
 3. **`SpaceInboxStore`** implementing `InboxStore` over `com.atproto.space.*`,
    through `@atproto/lex-space` (`SpaceClient` to write, `SpaceReader.listAll()` to
    read). The typed helpers take a collection NSID or a built record, not a schema:
@@ -69,8 +74,8 @@ finish it:
 
 ## Settled in #228
 
-The bot DID is the sole writer into a per-recipient space (the queue), because a
-signed commit carries the author's key and askers have no identity. The queue drains
+The bot DID is the sole writer into a per-recipient space (the queue), because every
+write lands in its author's own space repo on their own PDS and askers have no account. The queue drains
 into the recipient's own PDS at login. The `message` table is kept only as the
 rollback path during the bake (dual-writes), then dropped on an announced cutoff.
 Access policy is `com.atproto.memberspace.policy` with the bot as sole member.
@@ -100,20 +105,21 @@ provisions it at sign-in (`manage=create`) and adds the bot as the one member
 - **Drained marker meaning**: `inbox_drain` currently marks "table backfilled into the
   space". Recheck it against the login-time queue-to-PDS drain before wiring either.
 
-## Upstream, as of the Nov 24 alpha
+## Upstream, as of the public beta
 
-- Space URIs are `at:space/{spaceDid}/{spaceType}/{skey}[/{authorDid}/{collection}/{rkey}]`;
-  the old `at://{spaceDid}/space/...` form is read leniently until beta and never
-  written.
+- Space URIs are `at:space/{spaceDid}/{spaceType}/{skey}[/{authorDid}/{collection}/{rkey}]`.
+  The alpha's `at://{spaceDid}/space/...` form is gone; `@atproto/syntax` 0.8.0 has
+  no `fromLegacySpaceUri`.
 - Space methods refuse app-password sessions, privileged ones included.
+- Space commits are not signed; repo hosts MAC each commit or record they serve, so
+  leaked space data carries no proof of authorship. Spaces are access control, not
+  encryption: PDSes and authorized apps can read the data.
 - `updateSpace` replaces the policy wholesale; changing one field means reading it
   with `getSpace` and sending the whole object back.
 - Space credentials come from `authorizeSpaceSync` with the delegation token in the
   request body; notification registration rides on the same call.
 - Sync endpoints are `getLatestCommit`, `listRepoOps` and `listWriters`, with commits
   MACed through HTTP Message Signatures over an HPKE-derived secret.
-- `@atproto/api@alpha` ships `com.atproto.space.*` and `com.atproto.memberspace.*`,
-  and `@atproto/lex-space` wraps credentials, signing and record checks, so no
-  hand-written clients.
-- The reference PDS squashed its spaces migrations, so alpha PDS databases do not
-  upgrade. A self-hosted bot PDS (the write-ceiling escape above) starts fresh.
+- `@atproto/api` 0.33 exposes `com.atproto.space.*` and `com.atproto.memberspace.*`
+  (the server pins `^0.22`, so this is a minor bump), and `@atproto/lex-space` wraps
+  credentials, signing and record checks, so no hand-written clients.
