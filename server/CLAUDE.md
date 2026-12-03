@@ -59,6 +59,10 @@ Custom lexicon `app.navyfragen.message` defines the message record type. Generat
 types in `src/lexicon/` are **not** hand-edited — regenerate with `bun run lexgen`
 (never on Windows; it can delete the generated files — use WSL2).
 
+The inbox space type and its question record live apart, in `lexicons/space/`, because
+`lexgen` throws on a `space` def. Their schemas in `src/space-lexicon/` come from
+`bun run lexgen:space`. How inbox spaces work: `docs/spaces-prep.md`.
+
 ### Logging
 
 Pino (`src/index.ts` → `createLogger()`). Development pipes stdout through
