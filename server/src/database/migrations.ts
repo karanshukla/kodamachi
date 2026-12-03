@@ -289,3 +289,17 @@ migrations["015"] = {
     await db.schema.dropTable("inbox_drain").ifExists().execute();
   },
 };
+
+migrations["016"] = {
+  async up(db: Kysely<unknown>) {
+    await db.schema
+      .createTable("inbox_space")
+      .addColumn("did", "varchar", (col) => col.primaryKey())
+      .addColumn("space", "varchar", (col) => col.notNull())
+      .addColumn("provisionedAt", "varchar", (col) => col.notNull())
+      .execute();
+  },
+  async down(db: Kysely<unknown>) {
+    await db.schema.dropTable("inbox_space").ifExists().execute();
+  },
+};

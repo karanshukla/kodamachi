@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "bun --watch --no-clear-screen src/index.ts | bunx --bun pino-pretty",
     "start": "bun src/index.ts",
-    "lexgen": "bunx --bun lex gen-server ./src/lexicon ./lexicons/*",
+    "lexgen": "bunx --bun lex gen-server ./src/lexicon ./lexicons/*.json",
+    "lexgen:space": "bunx --bun --package=@atproto/lex@0.8.1 ts-lex build --lexicons ./lexicons/space --out ./src/space-lexicon --lib @atproto/lex-schema --clear",
     "clean": "rm -rf coverage",
     "lint": "bunx --bun oxlint .",
     "lint:fix": "bunx --bun oxlint . --fix",
@@ -26,10 +27,15 @@
     ]
   },
   "dependencies": {
+    "@atproto-labs/did-resolver": "^0.4.0",
     "@atproto-labs/fetch-node": "0.3.7",
     "@atproto/api": "^0.32.7",
     "@atproto/common": "^0.8.13",
     "@atproto/identity": "^0.5.27",
+    "@atproto/lex-client": "^0.7.2",
+    "@atproto/lex-password-session": "^0.3.9",
+    "@atproto/lex-schema": "^0.4.0",
+    "@atproto/lex-space": "0.1.0",
     "@atproto/lexicon": "^0.7.18",
     "@atproto/oauth-client-node": "^0.5.21",
     "@atproto/syntax": "^0.7.7",

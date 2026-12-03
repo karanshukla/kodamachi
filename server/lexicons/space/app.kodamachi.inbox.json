@@ -6,7 +6,7 @@
     "main": {
       "type": "space",
       "title": "Inbox",
-      "description": "One space per recipient, written only by the kodamachi bot.",
+      "description": "One space per recipient. The kodamachi bot queues questions in its own repo; the recipient's app moves them into the recipient's repo.",
       "key": "literal:inbox",
       "collections": ["app.kodamachi.inbox.question"]
     }

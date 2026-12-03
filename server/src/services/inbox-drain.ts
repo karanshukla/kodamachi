@@ -17,6 +17,7 @@ export const DRAIN_BATCH_SIZE = 100;
 export interface DrainOutcome {
   backfilled: number;
   drained: number;
+  dequeued: number;
   skipped: string[];
   deleteErrors: { rkey: string; error: string }[];
 }
@@ -37,49 +38,81 @@ function firstPerTid(questions: Question[]): Question[] {
 }
 
 /**
- * Moves a user's inbox into `target` at login: their table rows, plus the
- * legacy records sync left in their PDS. Originals are deleted only after every
- * write has landed, and `tid` is the key throughout, so a failed run is safe to
- * repeat on the next login. The user is marked drained once every write has
- * landed, which is what lets reads switch to the space.
+ * Moves a user's inbox into `target` at login: the questions the bot queued
+ * since their last login, the legacy records sync left in their PDS, and, on
+ * their first drain only, their table rows. Originals are deleted only after
+ * every write has landed, and `tid` is the key throughout, so a failed run is
+ * safe to repeat on the next login. The user is marked drained once every write
+ * has landed, which is what lets reads switch to the space.
  * @see [inbox-drain.test.ts](../tests/inbox-drain.test.ts) — "marks the user
- * drained once the writes land" and "does not mark the user drained when a write fails".
+ * drained once the writes land", "does not mark the user drained when a write
+ * fails", and "backfills the table on the first drain only".
  */
 export class InboxDrain {
   constructor(
     private target: InboxStore,
     private table: InboxStore,
     private marker: DrainMarker,
-    private logger: Logger
+    private logger: Logger,
+    private queue?: InboxStore
   ) {}
 
   async run(userDid: string, agent: Agent): Promise<DrainOutcome> {
     const legacy = await listLegacyRecords(userDid, agent, this.logger);
     const valid = legacy.filter((r) => validateRecord(r.value).success);
     const skipped = legacy.filter((r) => !valid.includes(r)).map((r) => r.rkey);
-    const fromTable = await this.table.list(userDid);
+    const fromTable = (await this.marker.isDrained(userDid)) ? [] : await this.table.list(userDid);
+    const queued = (await this.queue?.list(userDid)) ?? [];
 
-    await this.writeInBatches(userDid, firstPerTid([...fromTable, ...valid.map(asQuestion)]));
+    await this.writeInBatches(
+      userDid,
+      firstPerTid([...fromTable, ...valid.map(asQuestion), ...queued])
+    );
     await this.marker.markDrained(userDid);
-    const deleteErrors = await this.deleteOriginals(valid, userDid, agent);
+    const deleteErrors = [
+      ...(await this.deleteOriginals(valid, userDid, agent)),
+      ...(await this.dequeue(queued, userDid)),
+    ];
 
     this.logger.info(
       {
         did: userDid,
         backfilled: fromTable.length,
         drained: valid.length,
+        dequeued: queued.length,
         skipped: skipped.length,
         deleteErrors: deleteErrors.length,
       },
       "Inbox drain completed"
     );
-    return { backfilled: fromTable.length, drained: valid.length, skipped, deleteErrors };
+    return {
+      backfilled: fromTable.length,
+      drained: valid.length,
+      dequeued: queued.length,
+      skipped,
+      deleteErrors,
+    };
   }
 
   private async writeInBatches(userDid: string, questions: Question[]): Promise<void> {
     for (let i = 0; i < questions.length; i += DRAIN_BATCH_SIZE) {
       await this.target.putIgnoringDuplicates(userDid, questions.slice(i, i + DRAIN_BATCH_SIZE));
     }
+  }
+
+  private async dequeue(
+    queued: Question[],
+    userDid: string
+  ): Promise<DrainOutcome["deleteErrors"]> {
+    const errors: DrainOutcome["deleteErrors"] = [];
+    for (const { tid } of queued) {
+      try {
+        await this.queue?.remove(userDid, tid);
+      } catch (err) {
+        errors.push({ rkey: tid, error: errorMessage(err) || "Unknown error during queue delete" });
+      }
+    }
+    return errors;
   }
 
   private async deleteOriginals(

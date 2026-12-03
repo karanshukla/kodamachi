@@ -37,7 +37,7 @@ export interface MessageDeps {
 export function createMessageHono(ctx: AppContext, deps: MessageDeps = {}): Hono {
   const app = new Hono();
   const messageService =
-    deps.messageService ?? new MessageService(ctx.db, ctx.resolver, ctx.logger);
+    deps.messageService ?? new MessageService(ctx.db, ctx.resolver, ctx.logger, ctx.spaces?.store);
   const notificationService =
     deps.notificationService ?? new NotificationService(ctx.db, ctx.resolver, ctx.logger);
   // Built once at boot, so the render store outlives the request that filled it.
@@ -291,6 +291,21 @@ export function createMessageHono(ctx: AppContext, deps: MessageDeps = {}): Hono
     }
   });
 
+  /**
+   * A user whose PDS cannot host their space yet (not upgraded, or provisioning
+   * failed) keeps PDS sync rather than losing it.
+   * @see [message-controller.test.ts](../tests/message-controller.test.ts) —
+   * "falls back to PDS sync when the inbox space sign-in fails".
+   */
+  const signInToInboxSpace = async (did: string) => {
+    try {
+      return await ctx.spaces?.signIn(did);
+    } catch (err) {
+      ctx.logger.warn({ err, did }, "Inbox space sign-in failed, falling back to PDS sync");
+      return undefined;
+    }
+  };
+
   app.post("/messages/sync", async (c) => {
     const did = sessionDid(c);
     if (!did) return notAuthenticated(c);
@@ -310,6 +325,16 @@ export function createMessageHono(ctx: AppContext, deps: MessageDeps = {}): Hono
       );
     }
     try {
+      const drained = await signInToInboxSpace(did);
+      if (drained) {
+        return c.json({
+          success: true,
+          syncedCount: drained.backfilled + drained.drained + drained.dequeued,
+          importedCount: 0,
+          errorCount: drained.deleteErrors.length,
+          errors: drained.deleteErrors.map(({ rkey, error }) => ({ tid: rkey, error })),
+        });
+      }
       const syncResult = await messageService.syncMessages(did, agent);
       return c.json(syncResult);
     } catch (err: unknown) {

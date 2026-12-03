@@ -9,7 +9,7 @@ const CLIENT_METADATA_PATH = join(import.meta.dir, "../../../client/public/clien
 
 // Literal on purpose: composing OAUTH_SCOPE must reproduce it exactly, or every user is silently logged out.
 const REGISTERED_SCOPE =
-  "atproto repo:app.bsky.feed.post repo:app.navyfragen.message blob:image/* rpc:app.bsky.actor.getProfile?aud=* rpc:app.bsky.graph.getFollows?aud=*";
+  "atproto repo:app.bsky.feed.post repo:app.navyfragen.message blob:image/* rpc:app.bsky.actor.getProfile?aud=* rpc:app.bsky.graph.getFollows?aud=* space:app.kodamachi.inbox?manage=create&manage=update";
 
 describe("OAuth contract", () => {
   it("composes the scope byte-for-byte as registered", () => {

@@ -203,4 +203,82 @@ describe("InboxDrain", () => {
       );
     });
   });
+
+  describe("the bot's queue", () => {
+    let queue: MemoryInboxStore;
+    let queued: InboxDrain;
+
+    const question = (tid: string) => ({
+      tid,
+      message: `queued ${tid}`,
+      createdAt: "2026-12-01T00:00:00.000Z",
+    });
+
+    beforeEach(() => {
+      queue = new MemoryInboxStore();
+      const logger = { info: mock(() => {}) } as unknown as Logger;
+      queued = new InboxDrain(target, table, marker, logger, queue);
+    });
+
+    test("moves queued questions into the target and dequeues them", async () => {
+      queue.seed(ALICE, question("q1"));
+      queue.seed(ALICE, question("q2"));
+
+      const outcome = await queued.run(ALICE, fakeAgent([]).agent);
+
+      assert.deepStrictEqual(target.tids(ALICE).sort(), ["q1", "q2"]);
+      assert.deepStrictEqual(queue.tids(ALICE), []);
+      assert.strictEqual(outcome.dequeued, 2);
+    });
+
+    test("keeps queued questions when a write to the target fails", async () => {
+      queue.seed(ALICE, question("q1"));
+      target.failing = true;
+
+      await assert.rejects(() => queued.run(ALICE, fakeAgent([]).agent));
+
+      assert.deepStrictEqual(queue.tids(ALICE), ["q1"]);
+    });
+
+    test("reports a failed dequeue and leaves the question for the next run", async () => {
+      queue.seed(ALICE, question("q1"));
+      const remove = queue.remove.bind(queue);
+      queue.remove = mock(async () => {
+        throw new Error("bot PDS down");
+      });
+
+      const outcome = await queued.run(ALICE, fakeAgent([]).agent);
+      assert.deepStrictEqual(
+        outcome.deleteErrors.map((e) => e.rkey),
+        ["q1"]
+      );
+
+      queue.remove = remove;
+      await queued.run(ALICE, fakeAgent([]).agent);
+      assert.deepStrictEqual(queue.tids(ALICE), []);
+    });
+  });
+
+  describe("backfills the table on the first drain only", () => {
+    const row = (tid: string) => ({ tid, message: tid, createdAt: "2026-12-01T00:00:00.000Z" });
+
+    test("copies table rows on the first drain", async () => {
+      table.seed(ALICE, row("t1"));
+
+      const outcome = await drain.run(ALICE, fakeAgent([]).agent);
+
+      assert.strictEqual(outcome.backfilled, 1);
+      assert.deepStrictEqual(target.tids(ALICE), ["t1"]);
+    });
+
+    test("leaves table rows alone once the user is drained", async () => {
+      await drain.run(ALICE, fakeAgent([]).agent);
+      table.seed(ALICE, row("t2"));
+
+      const outcome = await drain.run(ALICE, fakeAgent([]).agent);
+
+      assert.strictEqual(outcome.backfilled, 0);
+      assert.deepStrictEqual(target.tids(ALICE), []);
+    });
+  });
 });
