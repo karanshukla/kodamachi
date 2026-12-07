@@ -46,10 +46,11 @@ The space lexicons sit in their own directory because `bun run lexgen`
 
 ## Turning it on
 
-1. **Create the bot account.** A fresh account, on bsky.social or a self-hosted PDS.
-   Bluesky publishes a new account's KEM key at creation; an existing account's may
-   still be queued behind the fleet-wide rollout (`spacesMigration` in a host's
-   `/xrpc/_health`).
+1. **Pick the bot account.** A fresh account on bsky.social or a self-hosted PDS has
+   its KEM key published at creation. An existing account works once its DID document
+   has an `#atproto_kem` verification method; until then its key is queued behind the
+   fleet-wide rollout (`spacesMigration` in a host's `/xrpc/_health`, about 27% of keys
+   published on the hosts checked 2026-12-07).
 2. **Set `SPACES_BOT_IDENTIFIER` and `SPACES_BOT_PASSWORD`** (and `SPACES_BOT_SERVICE`
    if not bsky.social) on both server services. The full account password: space
    methods refuse app passwords. Unset, spaces stay off and nothing changes.
