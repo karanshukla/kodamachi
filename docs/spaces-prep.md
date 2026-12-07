@@ -81,6 +81,20 @@ until an announced cutoff.
   Moving them needs their session, which only a sign-in brings. A completeness check
   (table rows with no `inbox_drain` marker) would put a number on the cutoff
   announcement.
+- **The daily DM cron reads the `message` table.** "Daily Notifications via DM" (Railway
+  only, not in this repo) counts each follower's `message` rows from the last 24 hours
+  and DMs them if there are any. It keeps working while the table is dual-written and
+  goes silent, with no error, when the table is retired. The plan is for it to read the
+  bot's own repo in each recipient's space instead of a central table, so:
+  - It needs the bot's full-password session (app passwords cannot reach spaces), so the
+    cron stops using the app password and shares `SPACES_BOT_PASSWORD`. Sending the DM
+    works with either.
+  - The bot can read only its own queue. A sign-in drains the queue into the recipient's
+    repo, so the cron sees questions asked since the recipient last signed in, which is
+    what a "you have new messages" DM wants.
+  - A recipient with no space has no queue, so they get no DM until they sign in again.
+  - It reads `user_profile` for the recipient list, so that needs another source too
+    once the central database is gone.
 - **`allowedApps`** on the memberspace policy: unset, so any app the recipient grants
   can read their inbox. Setting it needs a client attestation on reads.
 - **Bot write ceiling.** Space writes have their own budget, separate from public
