@@ -7,6 +7,8 @@ import type { InboxStore, Message, Question } from "./inbox-store";
  * Both halves must succeed for a write or delete to succeed. Writes land in the
  * table before the space and deletes leave the space before the table, so
  * whichever half fails, the table never lacks a question the space still has.
+ * A failed space write takes its table rows back out, so a failed ask leaves
+ * nothing behind to be duplicated by a retry.
  * That is what keeps a rollback to the table safe during the bake.
  * @see [dual-write-inbox-store.test.ts](../tests/dual-write-inbox-store.test.ts) —
  * one test per half failing, for writes, removes and clears.
@@ -44,7 +46,17 @@ export class DualWriteInboxStore implements InboxStore {
 
   async putIgnoringDuplicates(recipient: string, questions: Question[]): Promise<void> {
     await this.table.putIgnoringDuplicates(recipient, questions);
-    await this.space.putIgnoringDuplicates(recipient, questions);
+    try {
+      await this.space.putIgnoringDuplicates(recipient, questions);
+    } catch (err) {
+      // The caller sees a failure and may retry under a new tid, so a row left
+      // here would show up twice.
+      await Promise.all(questions.map((q) => this.table.remove(recipient, q.tid))).catch(
+        (rollbackErr) =>
+          this.logger.warn({ err: rollbackErr, recipient }, "Could not roll back table write")
+      );
+      throw err;
+    }
   }
 
   async remove(recipient: string, tid: string): Promise<void> {

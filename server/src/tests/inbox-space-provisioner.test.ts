@@ -55,6 +55,15 @@ describe("InboxSpaceProvisioner", () => {
     assert.strictEqual(api.addWriter.mock.calls.length, 0);
   });
 
+  test("returns the space a racing sign-in recorded first", async () => {
+    api.create.mockImplementationOnce(async () => {
+      directory.spaces.set(ALICE, spaceOf("did:plc:winner"));
+      return spaceOf(ALICE);
+    });
+
+    assert.strictEqual(await provisioner.ensure(ALICE, agent), spaceOf("did:plc:winner"));
+  });
+
   test("records nothing when adding the bot fails, so the next login retries", async () => {
     api.addWriter.mockImplementationOnce(async () => {
       throw new Error("space host down");

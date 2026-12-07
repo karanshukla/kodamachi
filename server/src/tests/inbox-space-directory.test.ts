@@ -37,10 +37,11 @@ describe("KyselyInboxSpaceDirectory", () => {
     assert.strictEqual(await directory.spaceFor("did:plc:bob"), undefined);
   });
 
-  test("recording a recipient twice keeps the latest space", async () => {
-    await directory.recordProvisioned("did:plc:alice", spaceOf("did:plc:old"));
-    await directory.recordProvisioned("did:plc:alice", spaceOf("did:plc:alice"));
+  test("recording a recipient twice keeps the first space and returns it", async () => {
+    await directory.recordProvisioned("did:plc:alice", spaceOf("did:plc:first"));
+    const stands = await directory.recordProvisioned("did:plc:alice", spaceOf("did:plc:second"));
 
-    assert.strictEqual(await directory.spaceFor("did:plc:alice"), spaceOf("did:plc:alice"));
+    assert.strictEqual(stands, spaceOf("did:plc:first"));
+    assert.strictEqual(await directory.spaceFor("did:plc:alice"), spaceOf("did:plc:first"));
   });
 });

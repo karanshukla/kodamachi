@@ -24,8 +24,7 @@ export class InboxSpaceProvisioner {
     const space =
       (await this.spaces.findExisting(agent, recipient)) ?? (await this.spaces.create(agent));
     await this.spaces.addWriter(agent, space, await this.botDid());
-    await this.directory.recordProvisioned(recipient, space);
-    return space;
+    return await this.directory.recordProvisioned(recipient, space);
   }
 }
 

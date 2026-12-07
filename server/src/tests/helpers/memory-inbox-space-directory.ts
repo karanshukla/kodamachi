@@ -12,7 +12,8 @@ export class MemoryInboxSpaceDirectory implements InboxSpaceDirectory {
     return this.spaces.get(recipient);
   }
 
-  async recordProvisioned(recipient: string, space: SpaceRefString): Promise<void> {
-    this.spaces.set(recipient, space);
+  async recordProvisioned(recipient: string, space: SpaceRefString): Promise<SpaceRefString> {
+    if (!this.spaces.has(recipient)) this.spaces.set(recipient, space);
+    return this.spaces.get(recipient)!;
   }
 }

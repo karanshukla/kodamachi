@@ -5,7 +5,11 @@ import { type Database } from "../database/db";
 /** Which recipients have an inbox space, and where it is. */
 export interface InboxSpaceDirectory {
   spaceFor(recipient: string): Promise<SpaceRefString | undefined>;
-  recordProvisioned(recipient: string, space: SpaceRefString): Promise<void>;
+  /**
+   * Records the recipient's space unless one is already recorded, and returns the
+   * one that stands, so two sign-ins racing to provision agree on a single space.
+   */
+  recordProvisioned(recipient: string, space: SpaceRefString): Promise<SpaceRefString>;
 }
 
 export class KyselyInboxSpaceDirectory implements InboxSpaceDirectory {
@@ -21,11 +25,12 @@ export class KyselyInboxSpaceDirectory implements InboxSpaceDirectory {
     return row?.space as SpaceRefString | undefined;
   }
 
-  async recordProvisioned(recipient: string, space: SpaceRefString): Promise<void> {
+  async recordProvisioned(recipient: string, space: SpaceRefString): Promise<SpaceRefString> {
     await this.db
       .insertInto("inbox_space")
       .values({ did: recipient, space, provisionedAt: new Date().toISOString() })
-      .onConflict((oc) => oc.column("did").doUpdateSet({ space }))
+      .onConflict((oc) => oc.column("did").doNothing())
       .execute();
+    return (await this.spaceFor(recipient)) ?? space;
   }
 }

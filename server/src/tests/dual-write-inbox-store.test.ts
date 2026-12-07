@@ -40,12 +40,22 @@ describe("DualWriteInboxStore", () => {
       assert.ok(space.tids(ALICE).includes("q1"));
     });
 
-    test("fails when the space write fails, keeping the question in the table", async () => {
+    test("fails when the space write fails, leaving no row in the table", async () => {
       space.failing = true;
 
       await assert.rejects(() => store.putIgnoringDuplicates(ALICE, [question("q1")]));
 
-      assert.ok(table.tids(ALICE).includes("q1"));
+      assert.strictEqual(table.size, 0);
+    });
+
+    test("still fails with the space error when the rollback fails too", async () => {
+      space.failing = true;
+      table.remove = async () => {
+        throw new Error("table down");
+      };
+
+      await assert.rejects(() => store.putIgnoringDuplicates(ALICE, [question("q1")]));
+      assert.strictEqual((logger.warn as ReturnType<typeof mock>).mock.calls.length, 1);
     });
 
     test("fails without touching the space when the table write fails", async () => {
