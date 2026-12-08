@@ -3,7 +3,7 @@
   "client_id": "https://kodamachi.app/client-metadata.json",
   "client_uri": "https://kodamachi.app",
   "redirect_uris": ["https://kodamachi.app/api/oauth/callback"],
-  "scope": "atproto repo:app.bsky.feed.post repo:app.navyfragen.message blob:image/* rpc:app.bsky.actor.getProfile?aud=* rpc:app.bsky.graph.getFollows?aud=*",
+  "scope": "atproto repo:app.bsky.feed.post repo:app.navyfragen.message blob:image/* rpc:app.bsky.actor.getProfile?aud=* rpc:app.bsky.graph.getFollows?aud=* space:app.kodamachi.inbox?manage=create&manage=update",
   "grant_types": ["authorization_code", "refresh_token"],
   "response_types": ["code"],
   "application_type": "web",

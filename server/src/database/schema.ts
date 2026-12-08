@@ -9,6 +9,8 @@ export type DatabaseSchema = {
   sessions: Sessions;
   user_settings: UserSettings;
   push_subscription: PushSubscription;
+  inbox_drain: InboxDrainRow;
+  inbox_space: InboxSpaceRow;
 };
 
 /** @deprecated Dropped by migration 004; the type remains only for `down()`. */
@@ -74,6 +76,19 @@ export type PushSubscription = {
   p256dh: string;
   auth: string;
   createdAt: string;
+};
+
+/** One row per user whose inbox has been moved into their space. */
+export type InboxDrainRow = {
+  did: string;
+  drainedAt: string;
+};
+
+/** One row per recipient whose inbox space exists, with the bot as a member. */
+export type InboxSpaceRow = {
+  did: string;
+  space: string;
+  provisionedAt: string;
 };
 
 type AuthStateJson = string;

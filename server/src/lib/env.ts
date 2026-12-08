@@ -49,6 +49,18 @@ export const env = cleanEnv(process.env, {
     default: "",
     desc: "VAPID subject — a mailto: or https: URL identifying the sender",
   }),
+  SPACES_BOT_SERVICE: str({
+    default: "https://bsky.social",
+    desc: "PDS (or entryway) the inbox-space bot account signs in to",
+  }),
+  SPACES_BOT_IDENTIFIER: str({
+    default: "",
+    desc: "Handle or DID of the bot that queues questions in inbox spaces; spaces stay off unless it and SPACES_BOT_PASSWORD are set",
+  }),
+  SPACES_BOT_PASSWORD: str({
+    default: "",
+    desc: "The bot's full account password; space methods refuse app passwords",
+  }),
   E2E_TESTING: bool({ default: false, desc: "Never set in production" }),
   E2E_PDS_URL: str({ default: "" }),
   RATE_LIMIT_MAX: num({

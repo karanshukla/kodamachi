@@ -26,6 +26,8 @@ import type { OAuthClient } from "@atproto/oauth-client-node";
 import type { BidirectionalResolver } from "./lib/id-resolver";
 
 import { createClient } from "#/auth/client";
+import { type InboxSpaces } from "#/services/inbox-spaces";
+import { createLexInboxSpaces } from "#/services/lex-space-adapters";
 import { APP_NAME } from "#/lib/brand";
 import { env } from "#/lib/env";
 
@@ -71,6 +73,8 @@ export type AppContext = {
   oauthClient: OAuthClient;
   resolver: BidirectionalResolver;
   idResolver: IdResolver;
+  /** Set only when the inbox-space bot is configured; otherwise inboxes stay in the table. */
+  spaces?: InboxSpaces;
 };
 
 function corsForClient(clientUrl: string) {
@@ -150,13 +154,23 @@ class Server {
     const oauthClient = await createClient(db);
     const baseIdResolver = createIdResolver();
     const resolver = createBidirectionalResolver(baseIdResolver);
+    const { SPACES_BOT_SERVICE, SPACES_BOT_IDENTIFIER, SPACES_BOT_PASSWORD } = env;
     const ctx: AppContext = {
       db,
       logger,
       oauthClient,
       resolver,
       idResolver: baseIdResolver,
+      spaces:
+        SPACES_BOT_IDENTIFIER && SPACES_BOT_PASSWORD
+          ? createLexInboxSpaces(db, oauthClient, logger, {
+              service: SPACES_BOT_SERVICE,
+              identifier: SPACES_BOT_IDENTIFIER,
+              password: SPACES_BOT_PASSWORD,
+            })
+          : undefined,
     };
+    logger.info({ inboxSpaces: Boolean(ctx.spaces) }, "Inbox spaces configured");
 
     const app = buildApp(ctx, { clientUrl: CLIENT_URL, rateLimitMax: RATE_LIMIT_MAX });
 

@@ -12,6 +12,13 @@
 
 export const LEXICON_NSID = "app.navyfragen.message";
 
+/**
+ * The user's own inbox space: read and write its questions, create it, and
+ * update its member list to add the bot. One string grants both the record
+ * actions (all of them, by default) and the two `manage` operations.
+ */
+export const INBOX_SPACE_SCOPE = "space:app.kodamachi.inbox?manage=create&manage=update";
+
 export const OAUTH_SCOPE = [
   "atproto",
   "repo:app.bsky.feed.post",
@@ -19,6 +26,7 @@ export const OAUTH_SCOPE = [
   "blob:image/*",
   "rpc:app.bsky.actor.getProfile?aud=*",
   "rpc:app.bsky.graph.getFollows?aud=*",
+  INBOX_SPACE_SCOPE,
 ].join(" ");
 
 /**
@@ -70,7 +78,6 @@ export const ERROR_CODES = [
   "INBOX_CLOSED",
   "MESSAGE_SEND_FAILED",
   "MESSAGE_NOT_FOUND",
-  "MESSAGE_DELETE_NOT_AUTHORIZED",
   "MESSAGE_DELETE_FAILED",
   "BLUESKY_POST_FAILED",
   "ACCOUNT_DELETE_FAILED",
