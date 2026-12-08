@@ -58,9 +58,13 @@ The space lexicons sit in their own directory because `bun run lexgen`
    are asked for it at their next sign-in. Signing in is what publishes a Bluesky
    user's KEM key ahead of the rollout. Until they sign in again, users stay on the
    table.
-4. **Publish the lexicons** so other apps can resolve the space type: the question
-   record first, then the space type. `publish-lexicons` publishes only `message.json`
-   today and needs extending.
+4. **Publish the lexicons, before step 3.** A PDS that supports spaces resolves the
+   space type before it grants the scope, and refuses with `invalid_scope` ("Unable to
+   retrieve space declarations") if it cannot, which blocks sign-in for those users.
+   `bun run publish-lexicons` in `server/` publishes the question record, then the
+   space type, and prints the DNS TXT records to set: `_lexicon.kodamachi.app` and
+   `_lexicon.inbox.kodamachi.app`, each `"did=<authority DID>"`, next to the existing
+   `_lexicon.navyfragen.app`.
 
 ## Settled in #228
 
