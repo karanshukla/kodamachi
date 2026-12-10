@@ -382,7 +382,7 @@ export const pt = {
     deleteAccountMessage:
       "Tem certeza de que deseja excluir sua conta e todos os dados? Isso não pode ser desfeito.",
     pdsSyncDescription: (appName: string) =>
-      `${appName} sincroniza suas mensagens anônimas com seu PDS do Bluesky (servidor de dados pessoais). Desative isso para mantê-las apenas nos servidores do ${appName}. A publicação no Bluesky não é afetada.`,
+      `${appName} guarda suas mensagens anônimas em um espaço privado da sua conta Bluesky. Se o servidor da sua conta ainda não puder hospedar um, a sincronização PDS salva no lugar uma cópia de cada mensagem no seu PDS do Bluesky (servidor de dados pessoais), onde os registros são públicos. Desative isso para mantê-las apenas nos servidores do ${appName}. A publicação no Bluesky não é afetada.`,
     feedTitle: (appName: string) => `Feed do ${appName}`,
     feedDescription: (appName: string) =>
       `Explore perguntas e respostas anônimas publicadas por todos no ${appName} ao redor do mundo. Este feed pode conter conteúdo destinado a adultos. Veja por sua conta e risco.`,

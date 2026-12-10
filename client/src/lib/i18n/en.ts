@@ -369,7 +369,7 @@ export const en = {
     deleteAccountMessage:
       "Are you sure you want to delete your account and all data? This cannot be undone.",
     pdsSyncDescription: (appName: string) =>
-      `${appName} syncs your anonymous messages to your Bluesky PDS (Personal Data Server). Turn this off to keep them on ${appName}'s servers only. Posting to Bluesky is unaffected.`,
+      `${appName} keeps your anonymous messages in a private space on your Bluesky account. If your account server can't hold one yet, PDS sync saves a copy of each message to your Bluesky PDS (Personal Data Server) instead, where records are public. Turn this off to keep them on ${appName}'s servers only. Posting to Bluesky is unaffected.`,
     feedTitle: (appName: string) => `${appName} feed`,
     feedDescription: (appName: string) =>
       `Browse anonymous questions and answers posted by everyone on ${appName} worldwide. This feed may contain content intended for adults. View at your own discretion.`,

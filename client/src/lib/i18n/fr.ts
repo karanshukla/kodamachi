@@ -385,7 +385,7 @@ export const fr = {
     deleteAccountMessage:
       "Es-tu sûr de vouloir supprimer ton compte et toutes tes données ? Cette action est irréversible.",
     pdsSyncDescription: (appName: string) =>
-      `${appName} synchronise tes messages anonymes avec ton PDS Bluesky (serveur de données personnel). Désactive ceci pour les garder uniquement sur les serveurs de ${appName}. La publication sur Bluesky n'est pas affectée.`,
+      `${appName} garde tes messages anonymes dans un espace privé de ton compte Bluesky. Si le serveur de ton compte ne peut pas encore en héberger un, la synchronisation PDS enregistre à la place une copie de chaque message dans ton PDS Bluesky (serveur de données personnel), où les enregistrements sont publics. Désactive ceci pour les garder uniquement sur les serveurs de ${appName}. La publication sur Bluesky n'est pas affectée.`,
     feedTitle: (appName: string) => `Flux ${appName}`,
     feedDescription: (appName: string) =>
       `Parcours les questions et réponses anonymes publiées par tout le monde sur ${appName} à travers le monde. Ce flux peut contenir du contenu réservé aux adultes. Consulte-le à tes propres risques.`,

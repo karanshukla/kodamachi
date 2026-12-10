@@ -385,7 +385,7 @@ export const de = {
     deleteAccountMessage:
       "Möchtest du dein Konto und alle Daten wirklich löschen? Dies kann nicht rückgängig gemacht werden.",
     pdsSyncDescription: (appName: string) =>
-      `${appName} synchronisiert deine anonymen Nachrichten mit deinem Bluesky-PDS (Personal Data Server). Deaktiviere dies, um sie nur auf den Servern von ${appName} zu behalten. Das Posten auf Bluesky ist davon nicht betroffen.`,
+      `${appName} speichert deine anonymen Nachrichten in einem privaten Space in deinem Bluesky-Konto. Kann dein Kontoserver noch keinen bereitstellen, speichert die PDS-Synchronisierung stattdessen eine Kopie jeder Nachricht in deinem Bluesky-PDS (Personal Data Server), wo Einträge öffentlich sind. Deaktiviere dies, um sie nur auf den Servern von ${appName} zu behalten. Das Posten auf Bluesky ist davon nicht betroffen.`,
     feedTitle: (appName: string) => `${appName}-Feed`,
     feedDescription: (appName: string) =>
       `Entdecke anonyme Fragen und Antworten, die von allen auf ${appName} weltweit veröffentlicht wurden. Dieser Feed kann Inhalte für Erwachsene enthalten. Nutzung auf eigenes Risiko.`,
