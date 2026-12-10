@@ -82,7 +82,7 @@ describe("Home page", () => {
     const githubLink = screen.getByRole("link", {
       name: `${en.home.githubContactLabel}${APP_NAME}`,
     });
-    expect(githubLink).toHaveAttribute("href", "https://github.com/karanshukla/navyfragen-app");
+    expect(githubLink).toHaveAttribute("href", "https://github.com/karanshukla/kodamachi");
   });
 
   it("credits the mascot's artist to signed-out visitors", () => {

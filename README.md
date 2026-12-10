@@ -2,8 +2,8 @@
 
 > FOSS, AT Protocol-native anonymous Q&A. Receive questions anonymously and answer directly to your Bluesky feed.
 
-[![Tests](https://github.com/karanshukla/navyfragen-app/actions/workflows/Tests.yml/badge.svg)](https://github.com/karanshukla/navyfragen-app/actions/workflows/Tests.yml)
-[![Coverage Status](https://coveralls.io/repos/github/karanshukla/navyfragen-app/badge.svg?branch=main)](https://coveralls.io/github/karanshukla/navyfragen-app?branch=main)
+[![Tests](https://github.com/karanshukla/kodamachi/actions/workflows/Tests.yml/badge.svg)](https://github.com/karanshukla/kodamachi/actions/workflows/Tests.yml)
+[![Coverage Status](https://coveralls.io/repos/github/karanshukla/kodamachi/badge.svg?branch=main)](https://coveralls.io/github/karanshukla/kodamachi?branch=main)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Bun](https://img.shields.io/badge/bun-1.4-f9f1e1?logo=bun&logoColor=white)](https://bun.sh)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7.x-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
@@ -39,7 +39,7 @@ The companion [kodamachi-feed](https://github.com/karanshukla/kodamachi-feed) re
 Bun workspaces (`client`, `server`, `html-to-image`) plus one Go module:
 
 ```
-navyfragen-app/
+kodamachi/
 ├── client/             # React + Vite SPA
 ├── server/             # Bun.serve + Hono API
 ├── html-to-image/      # Headless Chromium renderer for question images
@@ -59,7 +59,7 @@ navyfragen-app/
 
 ### Prerequisites
 
-- [Bun](https://bun.sh) (package manager and runtime — see [issue #250](https://github.com/karanshukla/navyfragen-app/issues/250))
+- [Bun](https://bun.sh) (package manager and runtime — see [issue #250](https://github.com/karanshukla/kodamachi/issues/250))
 - [Git](https://git-scm.com)
 - A modern web browser
 - [Node.js](https://nodejs.org) — **only** if you want to run the Playwright E2E suite locally
@@ -73,8 +73,8 @@ navyfragen-app/
 1. **Clone the repository:**
 
    ```bash
-   git clone https://github.com/karanshukla/navyfragen-app.git
-   cd navyfragen-app
+   git clone https://github.com/karanshukla/kodamachi.git
+   cd kodamachi
    ```
 
 2. **Install all dependencies:**
