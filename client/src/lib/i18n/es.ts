@@ -468,7 +468,7 @@ export const es = {
     inbox: {
       heading: "Tu bandeja de entrada",
       body: (appName: string) =>
-        `Las preguntas se quedan en la base de datos de ${appName} hasta que las borras. Si el servidor de tu cuenta admite espacios privados, también se guardan en uno de tu cuenta de Bluesky. Con la sincronización PDS activada, cada pregunta se copia a tu cuenta de Bluesky, donde los registros son públicos.`,
+        `Las preguntas se quedan en la base de datos de ${appName} hasta que las borras. También se guardan en un espacio privado de tu cuenta de Bluesky. Si el servidor de tu cuenta todavía no puede alojar uno, la sincronización PDS puede copiar cada pregunta a tu cuenta de Bluesky en su lugar, donde los registros son públicos.`,
     },
     notifications: {
       heading: "Notificaciones",

@@ -480,7 +480,7 @@ export const de = {
     inbox: {
       heading: "Dein Posteingang",
       body: (appName: string) =>
-        `Fragen bleiben in der Datenbank von ${appName}, bis du sie löschst. Unterstützt dein Kontoserver private Spaces, werden sie zusätzlich in einem Space in deinem Bluesky-Konto gespeichert. Mit aktivierter PDS-Synchronisierung wird jede Frage in dein Bluesky-Konto kopiert, wo Einträge öffentlich sind.`,
+        `Fragen bleiben in der Datenbank von ${appName}, bis du sie löschst. Sie werden außerdem in einem privaten Space in deinem Bluesky-Konto gespeichert. Kann dein Kontoserver noch keinen Space bereitstellen, kann die PDS-Synchronisierung stattdessen jede Frage in dein Bluesky-Konto kopieren, wo Einträge öffentlich sind.`,
     },
     notifications: {
       heading: "Benachrichtigungen",
