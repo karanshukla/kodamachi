@@ -1,4 +1,4 @@
-module github.com/karanshukla/navyfragen-app/opengraph-service
+module github.com/karanshukla/kodamachi/opengraph-service
 
 go 1.26.0
 
