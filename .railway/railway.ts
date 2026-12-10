@@ -30,7 +30,7 @@ export default defineRailway(() => {
   });
   const NavyfragenServerNA = service("Navyfragen Server NA", {
     source: kodamachiRepo,
-    build: { buildEnvironment: "V3", builder: "DOCKERFILE", dockerfilePath: "docker/Dockerfile.server", watchPatterns: ["/server/**"] },
+    build: { buildEnvironment: "V3", builder: "DOCKERFILE", dockerfilePath: "docker/Dockerfile.server", watchPatterns: ["/server/**", "/package.json", "/bun.lock", "/patches/**", "/brand.json", "/docker/Dockerfile.server"] },
     replicas: { "us-east4-eqdc4a": 1 },
     networking: { privateNetworkEndpoint: "navyfragen-server-na" },
     env: {
@@ -54,7 +54,7 @@ export default defineRailway(() => {
   });
   const NavyfragenClient = service("Navyfragen Client", {
     source: kodamachiRepo,
-    build: { builder: "DOCKERFILE", dockerfilePath: "docker/Dockerfile.client", watchPatterns: ["/client/*"] },
+    build: { builder: "DOCKERFILE", dockerfilePath: "docker/Dockerfile.client", watchPatterns: ["/client/*", "/package.json", "/bun.lock", "/patches/**", "/brand.json", "/docker/Dockerfile.client"] },
     replicas: { "europe-west4-drams3a": 1 },
     networking: { privateNetworkEndpoint: "navyfragen-app" },
     env: {
@@ -176,7 +176,7 @@ export default defineRailway(() => {
   });
   const NavyfragenServerEU = service("Navyfragen Server EU", {
     source: kodamachiRepo,
-    build: { builder: "DOCKERFILE", dockerfilePath: "docker/Dockerfile.server", watchPatterns: ["/server/*"] },
+    build: { builder: "DOCKERFILE", dockerfilePath: "docker/Dockerfile.server", watchPatterns: ["/server/*", "/package.json", "/bun.lock", "/patches/**", "/brand.json", "/docker/Dockerfile.server"] },
     replicas: { "europe-west4-drams3a": 1 },
     networking: { privateNetworkEndpoint: "navyfragen-server" },
     env: {
