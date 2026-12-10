@@ -192,6 +192,7 @@ export interface HomeMessages {
   submitAnIssueOnGitHub: string;
   githubContactLabel: string;
   disclaimer: string;
+  privacyLink: string;
   mascotCredit: string;
   welcomeBackGreetingPrefix: string;
   viewYourMessages: string;
@@ -407,6 +408,31 @@ export interface Messages {
   notificationService: NotificationServiceMessages;
   updateAvailableButton: UpdateAvailableButtonMessages;
   notFoundPage: NotFoundPageMessages;
+  privacyPage: PrivacyPageMessages;
+}
+
+export interface PrivacySection {
+  heading: string;
+  body: (appName: string) => string;
+}
+
+export interface PrivacyPageMessages {
+  title: string;
+  updated: string;
+  intro: (appName: string) => string;
+  signingIn: PrivacySection;
+  asking: PrivacySection;
+  inbox: PrivacySection;
+  notifications: PrivacySection;
+  deleting: PrivacySection;
+  bluesky: { heading: string; body: string; policyLink: string };
+  questions: {
+    heading: string;
+    askOnBluesky: string;
+    orOpenAnIssue: string;
+    githubLink: string;
+    changes: string;
+  };
 }
 
 export interface NotFoundPageMessages {

@@ -338,7 +338,8 @@ export const en = {
     submitAnIssueOnGitHub: "Submit an issue on GitHub",
     githubContactLabel: "GitHub - ",
     disclaimer:
-      "Disclaimer: Please follow Bluesky's ToS. Cookies are used to keep you logged in. This app does not include any moderation.",
+      "Disclaimer: Please follow Bluesky's ToS. This app does not include any moderation.",
+    privacyLink: "Privacy",
     mascotCredit: "Mascot art by Angela Clifford",
     welcomeBackGreetingPrefix: "Good to see you again,",
     viewYourMessages: "View your messages",
@@ -432,5 +433,48 @@ export const en = {
     message: "That page doesn't exist. The link may be old, or the handle may have changed.",
     goHome: "Go home",
     yourMessages: "Your messages",
+  },
+  privacyPage: {
+    title: "Privacy",
+    updated: "Updated 10 December 2026",
+    intro: (appName: string) =>
+      `${appName} has no ads, analytics or tracking, and doesn't sell or share your data.`,
+    signingIn: {
+      heading: "Signing in",
+      body: (appName: string) =>
+        `You sign in on your Bluesky account server, so ${appName} never sees your password. A cookie keeps you signed in until you log out, and another sends you to whichever of our US or EU servers is nearer your account server. ${appName} keeps your account ID and your settings.`,
+    },
+    asking: {
+      heading: "Sending a question",
+      body: (appName: string) =>
+        `Sending a question needs no account. ${appName} stores the question and who it's for, and nothing about who sent it. Your IP address is used to stop bots and limit how many questions one person can send, and isn't kept with your question. Anubis, the bot check, sets a cookie once your browser passes.`,
+    },
+    inbox: {
+      heading: "Your inbox",
+      body: (appName: string) =>
+        `Questions stay in ${appName}'s database until you delete them. If your account server supports private spaces, they're also kept in one on your Bluesky account. With PDS sync on, a copy of each question is saved to your Bluesky account, where records are public.`,
+    },
+    notifications: {
+      heading: "Notifications",
+      body: (appName: string) =>
+        `Push notifications save your browser's push address so ${appName} can reach this device, until you turn them off. Following the ${appName} bot for daily alerts is an ordinary, public Bluesky follow.`,
+    },
+    deleting: {
+      heading: "Deleting",
+      body: (appName: string) =>
+        `Deleting a question removes it from everywhere ${appName} stored it. Delete my data, in Settings, removes your questions, your settings and the copies on your Bluesky account. Answers you've posted stay on Bluesky until you delete them there.`,
+    },
+    bluesky: {
+      heading: "Bluesky",
+      body: "Answers are posted to your Bluesky account and the wider network, where they're public. Profiles, avatars and posts load from Bluesky's services.",
+      policyLink: "Bluesky's privacy policy covers that data.",
+    },
+    questions: {
+      heading: "Questions",
+      askOnBluesky: "Ask on Bluesky at",
+      orOpenAnIssue: "or open an issue on",
+      githubLink: "GitHub",
+      changes: "If this page changes, the date above will too.",
+    },
   },
 } satisfies Messages;

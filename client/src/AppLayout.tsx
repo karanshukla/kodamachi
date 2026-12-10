@@ -17,6 +17,7 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Messages from "./pages/Messages";
 import OAuthCallback from "./pages/OAuthCallback";
+import Privacy from "./pages/Privacy";
 import PublicProfile from "./pages/PublicProfile";
 import Settings from "./pages/Settings";
 
@@ -111,6 +112,7 @@ export function AppLayout() {
                 <Route path="/profile/:handle" element={<PublicProfile />} />
                 <Route path="/oauth_callback" element={<OAuthCallback />} />
                 <Route path="/settings" element={<Settings />} />
+                <Route path="/privacy" element={<Privacy />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Container>

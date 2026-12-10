@@ -37,6 +37,15 @@ describe("Home page", () => {
     expect(screen.queryByText(en.home.viewYourMessages)).toBeNull();
   });
 
+  it("links to the privacy page beside the disclaimer", () => {
+    mockUseSession.mockReturnValue({ data: undefined, isLoading: true } as any);
+    renderWithProviders(<Home />);
+    expect(screen.getByRole("link", { name: en.home.privacyLink })).toHaveAttribute(
+      "href",
+      "/privacy"
+    );
+  });
+
   it("shows feature list and Get started button when logged out", () => {
     mockUseSession.mockReturnValue({
       data: { isLoggedIn: false, profile: null },
@@ -73,7 +82,7 @@ describe("Home page", () => {
     const githubLink = screen.getByRole("link", {
       name: `${en.home.githubContactLabel}${APP_NAME}`,
     });
-    expect(githubLink).toHaveAttribute("href", "https://github.com/karanshukla/navyfragen-app");
+    expect(githubLink).toHaveAttribute("href", "https://github.com/karanshukla/kodamachi");
   });
 
   it("credits the mascot's artist to signed-out visitors", () => {

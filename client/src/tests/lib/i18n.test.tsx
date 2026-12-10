@@ -331,6 +331,21 @@ describe("pt/de/fr catalog interpolations", () => {
   });
 });
 
+describe("privacy page copy", () => {
+  it.each([
+    ["es", es],
+    ["pt", pt],
+    ["de", de],
+    ["fr", fr],
+  ])("names the app in every %s section that interpolates it", (_, catalog) => {
+    const t = catalog.privacyPage;
+    expect(t.intro("kodamachi")).toContain("kodamachi");
+    for (const section of [t.signingIn, t.asking, t.inbox, t.notifications, t.deleting]) {
+      expect(section.body("kodamachi")).toContain("kodamachi");
+    }
+  });
+});
+
 describe("loadCatalog", () => {
   it("returns the en catalog for locale 'en'", async () => {
     expect(await loadCatalog("en")).toEqual({ locale: "en", messages: en });

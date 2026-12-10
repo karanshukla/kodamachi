@@ -1,7 +1,7 @@
 import { database, defineRailway, github, group, image, preserve, project, service, volume } from "railway/iac";
 
 export default defineRailway(() => {
-  const navyfragenApp = github("karanshukla/navyfragen-app", { checkSuites: true, rootDirectory: "/" });
+  const kodamachiRepo = github("karanshukla/kodamachi", { checkSuites: true, rootDirectory: "/" });
 
   // Pinned to the image this service actually runs. The postgres() helper hardcodes
   // "postgres:18", which would swap the running SSL template image and jump 16 -> 18.
@@ -29,7 +29,7 @@ export default defineRailway(() => {
     },
   });
   const NavyfragenServerNA = service("Navyfragen Server NA", {
-    source: navyfragenApp,
+    source: kodamachiRepo,
     build: { buildEnvironment: "V3", builder: "DOCKERFILE", dockerfilePath: "docker/Dockerfile.server", watchPatterns: ["/server/**"] },
     replicas: { "us-east4-eqdc4a": 1 },
     networking: { privateNetworkEndpoint: "navyfragen-server-na" },
@@ -53,7 +53,7 @@ export default defineRailway(() => {
     },
   });
   const NavyfragenClient = service("Navyfragen Client", {
-    source: navyfragenApp,
+    source: kodamachiRepo,
     build: { builder: "DOCKERFILE", dockerfilePath: "docker/Dockerfile.client", watchPatterns: ["/client/*"] },
     replicas: { "europe-west4-drams3a": 1 },
     networking: { privateNetworkEndpoint: "navyfragen-app" },
@@ -63,7 +63,7 @@ export default defineRailway(() => {
     },
   });
   const CaddyProxy = service("Caddy Proxy", {
-    source: github("karanshukla/navyfragen-app", { checkSuites: true, rootDirectory: "/caddy" }),
+    source: github("karanshukla/kodamachi", { checkSuites: true, rootDirectory: "/caddy" }),
     build: { builder: "DOCKERFILE", dockerfilePath: "Dockerfile", watchPatterns: ["/caddy/*"] },
     replicas: { "us-east4-eqdc4a": 1 },
     domains: ["navyfragen.app", { domain: "kodamachi.app", port: 8080 }],
@@ -109,7 +109,7 @@ export default defineRailway(() => {
     },
   });
   const imageGen = service("image-gen", {
-    source: navyfragenApp,
+    source: kodamachiRepo,
     build: { builder: "DOCKERFILE", dockerfilePath: "docker/Dockerfile.html-to-image", watchPatterns: ["/html-to-image/**", "/docker/Dockerfile.html-to-image", "/package.json", "/bun.lock", "/patches/**"] },
     replicas: { "europe-west4-drams3a": 1 },
     deploy: { limitOverride: { containers: { cpu: 2, memoryBytes: 2000000000 } }, restartPolicyType: "ALWAYS", sleepApplication: true },
@@ -132,7 +132,7 @@ export default defineRailway(() => {
     },
   });
   const AnubisWAF = service("Anubis WAF", {
-    source: github("karanshukla/navyfragen-app", { checkSuites: false, rootDirectory: "/anubis" }),
+    source: github("karanshukla/kodamachi", { checkSuites: false, rootDirectory: "/anubis" }),
     build: { builder: "DOCKERFILE", dockerfilePath: "Dockerfile" },
     replicas: { "europe-west4-drams3a": 1 },
     deploy: { restartPolicyType: "ALWAYS" },
@@ -175,7 +175,7 @@ export default defineRailway(() => {
     },
   });
   const NavyfragenServerEU = service("Navyfragen Server EU", {
-    source: navyfragenApp,
+    source: kodamachiRepo,
     build: { builder: "DOCKERFILE", dockerfilePath: "docker/Dockerfile.server", watchPatterns: ["/server/*"] },
     replicas: { "europe-west4-drams3a": 1 },
     networking: { privateNetworkEndpoint: "navyfragen-server" },
@@ -232,7 +232,7 @@ export default defineRailway(() => {
     replicas: { "europe-west4-drams3a": 1 },
   });
   const OpengraphGenerator = service("Opengraph Generator", {
-    source: github("karanshukla/navyfragen-app", { checkSuites: true, rootDirectory: "/opengraph-service" }),
+    source: github("karanshukla/kodamachi", { checkSuites: true, rootDirectory: "/opengraph-service" }),
     build: { buildEnvironment: "V3", builder: "DOCKERFILE", dockerfilePath: "Dockerfile" },
     replicas: { "europe-west4-drams3a": 1 },
     networking: { privateNetworkEndpoint: "opengraph-generator" },

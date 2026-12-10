@@ -21,7 +21,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/karanshukla/navyfragen-app/opengraph-service/internal/shim"
+	"github.com/karanshukla/kodamachi/opengraph-service/internal/shim"
 )
 
 func main() {

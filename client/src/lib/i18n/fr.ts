@@ -354,7 +354,8 @@ export const fr = {
     submitAnIssueOnGitHub: "Soumettre un ticket sur GitHub",
     githubContactLabel: "GitHub - ",
     disclaimer:
-      "Avertissement : merci de respecter les conditions d'utilisation de Bluesky. Des cookies sont utilisés pour te garder connecté. Cette appli n'inclut aucune modération.",
+      "Avertissement : merci de respecter les conditions d'utilisation de Bluesky. Cette appli n'inclut aucune modération.",
+    privacyLink: "Confidentialité",
     mascotCredit: "Illustration de la mascotte par Angela Clifford",
     welcomeBackGreetingPrefix: "Ravi de te revoir,",
     viewYourMessages: "Voir tes messages",
@@ -449,5 +450,48 @@ export const fr = {
     message: "Cette page n'existe pas. Le lien est peut-être ancien, ou l'identifiant a changé.",
     goHome: "Retour à l'accueil",
     yourMessages: "Tes messages",
+  },
+  privacyPage: {
+    title: "Confidentialité",
+    updated: "Mis à jour le 10 décembre 2026",
+    intro: (appName: string) =>
+      `${appName} n'a ni publicité, ni statistiques, ni pistage, et ne vend ni ne partage tes données.`,
+    signingIn: {
+      heading: "Connexion",
+      body: (appName: string) =>
+        `Tu te connectes sur le serveur de ton compte Bluesky, donc ${appName} ne voit jamais ton mot de passe. Un cookie te garde connecté jusqu'à ta déconnexion, et un autre t'envoie vers celui de nos serveurs, aux États-Unis ou dans l'UE, le plus proche du serveur de ton compte. ${appName} conserve l'identifiant de ton compte et tes réglages.`,
+    },
+    asking: {
+      heading: "Envoyer une question",
+      body: (appName: string) =>
+        `Envoyer une question ne demande aucun compte. ${appName} enregistre la question et son destinataire, et rien sur la personne qui l'envoie. Ton adresse IP sert à bloquer les robots et à limiter le nombre de questions qu'une personne peut envoyer, et n'est pas gardée avec ta question. Anubis, la vérification anti-robots, pose un cookie une fois que ton navigateur l'a passée.`,
+    },
+    inbox: {
+      heading: "Ta boîte de réception",
+      body: (appName: string) =>
+        `Les questions restent dans la base de données de ${appName} jusqu'à ce que tu les supprimes. Si le serveur de ton compte prend en charge les espaces privés, elles sont aussi gardées dans un espace de ton compte Bluesky. Avec la synchronisation PDS activée, chaque question est copiée dans ton compte Bluesky, où les enregistrements sont publics.`,
+    },
+    notifications: {
+      heading: "Notifications",
+      body: (appName: string) =>
+        `Les notifications push enregistrent l'adresse push de ton navigateur pour que ${appName} puisse joindre cet appareil, jusqu'à ce que tu les désactives. Suivre le bot ${appName} pour les alertes quotidiennes est un abonnement Bluesky ordinaire et public.`,
+    },
+    deleting: {
+      heading: "Suppression",
+      body: (appName: string) =>
+        `Supprimer une question l'efface partout où ${appName} l'a enregistrée. « Supprimer mes données », dans les réglages, efface tes questions, tes réglages et les copies sur ton compte Bluesky. Les réponses que tu as publiées restent sur Bluesky jusqu'à ce que tu les y supprimes.`,
+    },
+    bluesky: {
+      heading: "Bluesky",
+      body: "Les réponses sont publiées sur ton compte Bluesky et sur le réseau, où elles sont publiques. Les profils, avatars et posts se chargent depuis les services de Bluesky.",
+      policyLink: "La politique de confidentialité de Bluesky couvre ces données.",
+    },
+    questions: {
+      heading: "Des questions ?",
+      askOnBluesky: "Écris-nous sur Bluesky à",
+      orOpenAnIssue: "ou ouvre une issue sur",
+      githubLink: "GitHub",
+      changes: "Si cette page change, la date ci-dessus changera aussi.",
+    },
   },
 } satisfies Messages;

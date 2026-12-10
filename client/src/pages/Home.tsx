@@ -1,4 +1,5 @@
 import {
+  Anchor,
   Button,
   CopyButton,
   Divider,
@@ -20,7 +21,7 @@ import { useSession } from "../api/authService";
 import { useSyncMessages } from "../api/messageService";
 import { Mascot } from "../components/Mascot";
 import { ShortcutList, type Shortcut } from "../components/ShortcutList";
-import { APP_DOMAIN, APP_NAME } from "../lib/brand";
+import { APP_DOMAIN, APP_NAME, SOURCE_URL } from "../lib/brand";
 import { useTranslations } from "../lib/i18n";
 import { usePageTitle } from "../lib/usePageTitle";
 import type { Messages } from "../lib/i18n/types";
@@ -107,7 +108,7 @@ export default function Home() {
             </ContactLink>
             <ContactLink
               caption={messages.home.submitAnIssueOnGitHub}
-              href="https://github.com/karanshukla/navyfragen-app"
+              href={SOURCE_URL}
               icon={<IconBrandGithub size={18} />}
             >
               {messages.home.githubContactLabel}
@@ -115,7 +116,10 @@ export default function Home() {
             </ContactLink>
             <Divider />
             <Text fz={12} c="dimmed" style={styles.disclaimer}>
-              {messages.home.disclaimer}
+              {messages.home.disclaimer}{" "}
+              <Anchor component={Link} to="/privacy" inherit style={styles.privacyLink}>
+                {messages.home.privacyLink}
+              </Anchor>
             </Text>
             <Text fz={12} c="dimmed">
               {messages.home.mascotCredit}

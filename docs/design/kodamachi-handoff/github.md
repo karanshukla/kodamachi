@@ -1,4 +1,4 @@
-repo: karanshukla/navyfragen-app
+repo: karanshukla/kodamachi
 branch: main
 path: client/src
 
