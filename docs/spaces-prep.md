@@ -20,8 +20,9 @@ two repos: the bot's queue and the recipient's own.
   grant includes `space:app.kodamachi.inbox`, it provisions their space (reusing one
   that exists), adds the bot, then drains: the bot's queue, legacy
   `app.navyfragen.message` records, and on the first drain only, their table rows, all
-  into the recipient's own repo. Originals are deleted once every write has landed. A
-  user without the grant, or whose PDS cannot host the space, keeps PDS sync.
+  into the recipient's own repo. Originals are deleted once every write has landed. This
+  runs whatever the PDS sync setting says, since spaces replace PDS sync. A user without
+  the grant, or whose PDS cannot host the space, falls back to PDS sync if it is on.
 - **Reading.** Before the first drain, reads come from the table. After it, from the
   space: the recipient's repo plus whatever the bot queued since, each read with its
   own session, so no space credential is needed.

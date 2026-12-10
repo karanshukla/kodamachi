@@ -698,6 +698,38 @@ describe("Messages (Hono)", () => {
       assert.strictEqual(service.syncMessages.mock.calls.length, 0);
     });
 
+    test("drains into the inbox space even with PDS sync off", async () => {
+      const signIn = mock(async () => ({
+        backfilled: 1,
+        drained: 0,
+        dequeued: 0,
+        skipped: [],
+        deleteErrors: [],
+      }));
+      const { app, headers, service } = makeApp({
+        dbResult: { pdsSyncEnabled: false },
+        oauthRestore: restoreSuccess,
+        spaces: { store: {} as any, signIn },
+      });
+      const res = await app.request("/messages/sync", { method: "POST", headers });
+      const body = await res.json();
+      assert.strictEqual(signIn.mock.calls.length, 1);
+      assert.strictEqual(body.syncedCount, 1);
+      assert.strictEqual(service.syncMessages.mock.calls.length, 0);
+    });
+
+    test("leaves PDS sync off for a user with PDS sync off and no inbox space", async () => {
+      const { app, headers, service } = makeApp({
+        dbResult: { pdsSyncEnabled: false },
+        oauthRestore: restoreSuccess,
+        spaces: { store: {} as any, signIn: mock(async () => undefined) },
+      });
+      const res = await app.request("/messages/sync", { method: "POST", headers });
+      const body = await res.json();
+      assert.deepStrictEqual(body, { success: true, message: "PDS sync is disabled" });
+      assert.strictEqual(service.syncMessages.mock.calls.length, 0);
+    });
+
     test("falls back to PDS sync for a user without the inbox space grant", async () => {
       const { app, headers, service } = makeApp({
         dbResult: { pdsSyncEnabled: true },
