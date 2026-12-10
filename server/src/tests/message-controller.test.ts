@@ -709,7 +709,7 @@ describe("Messages (Hono)", () => {
       const { app, headers, service } = makeApp({
         dbResult: { pdsSyncEnabled: false },
         oauthRestore: restoreSuccess,
-        spaces: { store: {} as any, signIn },
+        spaces: { store: {} as any, signIn, ensureDrained: mock(async () => {}) },
       });
       const res = await app.request("/messages/sync", { method: "POST", headers });
       const body = await res.json();
@@ -722,7 +722,11 @@ describe("Messages (Hono)", () => {
       const { app, headers, service } = makeApp({
         dbResult: { pdsSyncEnabled: false },
         oauthRestore: restoreSuccess,
-        spaces: { store: {} as any, signIn: mock(async () => undefined) },
+        spaces: {
+          store: {} as any,
+          signIn: mock(async () => undefined),
+          ensureDrained: mock(async () => {}),
+        },
       });
       const res = await app.request("/messages/sync", { method: "POST", headers });
       const body = await res.json();
