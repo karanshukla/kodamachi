@@ -306,9 +306,26 @@ export function createMessageHono(ctx: AppContext, deps: MessageDeps = {}): Hono
     }
   };
 
+  /**
+   * Spaces replace PDS sync, so the space comes first whatever the PDS sync
+   * setting says; the setting only governs the legacy fallback.
+   * @see [message-controller.test.ts](../tests/message-controller.test.ts) —
+   * "drains into the inbox space even with PDS sync off" and "returns 200 with
+   * disabled message when pdsSyncEnabled is false".
+   */
   app.post("/messages/sync", async (c) => {
     const did = sessionDid(c);
     if (!did) return notAuthenticated(c);
+    const drained = await signInToInboxSpace(did);
+    if (drained) {
+      return c.json({
+        success: true,
+        syncedCount: drained.backfilled + drained.drained + drained.dequeued,
+        importedCount: 0,
+        errorCount: drained.deleteErrors.length,
+        errors: drained.deleteErrors.map(({ rkey, error }) => ({ tid: rkey, error })),
+      });
+    }
     const userSettings = await ctx.db
       .selectFrom("user_settings")
       .selectAll()
@@ -325,16 +342,6 @@ export function createMessageHono(ctx: AppContext, deps: MessageDeps = {}): Hono
       );
     }
     try {
-      const drained = await signInToInboxSpace(did);
-      if (drained) {
-        return c.json({
-          success: true,
-          syncedCount: drained.backfilled + drained.drained + drained.dequeued,
-          importedCount: 0,
-          errorCount: drained.deleteErrors.length,
-          errors: drained.deleteErrors.map(({ rkey, error }) => ({ tid: rkey, error })),
-        });
-      }
       const syncResult = await messageService.syncMessages(did, agent);
       return c.json(syncResult);
     } catch (err: unknown) {
