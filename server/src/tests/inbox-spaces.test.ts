@@ -9,6 +9,7 @@ import type { Logger } from "pino";
 import { BunSqliteDatabase } from "../database/bun-sqlite-dialect";
 import { migrateToLatest, type Database, type DatabaseSchema } from "../database/db";
 import { OAUTH_SCOPE } from "../lib/contracts";
+import { DRAIN_RETRY_COOLDOWN_MS } from "../services/inbox-spaces";
 import type { SpaceApi } from "../services/inbox-space-provisioner";
 import {
   BotSession,
@@ -17,6 +18,7 @@ import {
   type InboxSpaces,
   type RecipientSession,
 } from "../services/inbox-spaces";
+import { KyselyDrainMarker } from "../services/inbox-drain-marker";
 import { spaceOf } from "./helpers/memory-inbox-space-directory";
 import { MemoryQuestionRepos } from "./helpers/memory-question-repos";
 
@@ -73,6 +75,8 @@ describe("createInboxSpaces", () => {
   let restored: RecipientSession | undefined;
   let spaceApi: { [K in keyof SpaceApi]: ReturnType<typeof mock<SpaceApi[K]>> };
   let spaces: InboxSpaces;
+  let clock: number;
+  let warn: ReturnType<typeof mock>;
 
   // Answers the legacy listRecords the drain makes through @atproto/api.
   const legacyPds = async () => Response.json({ records: [] });
@@ -91,14 +95,19 @@ describe("createInboxSpaces", () => {
       create: mock(async () => spaceOf(ALICE)),
       addWriter: mock(async () => {}),
     };
-    const logger = { info: mock(() => {}), warn: mock(() => {}) } as unknown as Logger;
+    warn = mock(() => {});
+    clock = 0;
+    const logger = { info: mock(() => {}), warn } as unknown as Logger;
     spaces = createInboxSpaces(db, logger, {
       restore: async () => restored,
       bot: async () => ({ did: BOT, fetchHandler: async () => new Response() }) as AccountAgent,
       openRepo: repos.open,
       spaceApi,
+      now: () => clock,
     });
   });
+
+  const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
 
   afterEach(async () => {
     await db.destroy();
@@ -141,5 +150,82 @@ describe("createInboxSpaces", () => {
     restored = undefined;
 
     await assert.rejects(() => spaces.signIn(ALICE), /No OAuth session/);
+  });
+
+  describe("ensureDrained", () => {
+    test("drains an undrained user on first read", async () => {
+      await spaces.ensureDrained(ALICE);
+      await settled();
+
+      assert.deepStrictEqual(repos.tids(spaceOf(ALICE), ALICE), []);
+      assert.strictEqual(spaceApi.create.mock.calls.length, 1);
+      assert.strictEqual(await new KyselyDrainMarker(db).isDrained(ALICE), true);
+    });
+
+    test("does not drain a user who is already drained", async () => {
+      await spaces.signIn(ALICE);
+      spaceApi.findExisting.mockClear();
+
+      await spaces.ensureDrained(ALICE);
+      await settled();
+
+      assert.strictEqual(spaceApi.findExisting.mock.calls.length, 0);
+    });
+
+    test("starts one drain for concurrent reads", async () => {
+      await Promise.all([spaces.ensureDrained(ALICE), spaces.ensureDrained(ALICE)]);
+      await spaces.signIn(ALICE);
+      await settled();
+
+      assert.strictEqual(spaceApi.create.mock.calls.length, 1);
+    });
+
+    test("shares a run with a sign-in that is already under way", async () => {
+      const signingIn = spaces.signIn(ALICE);
+      await spaces.ensureDrained(ALICE);
+      await signingIn;
+      await settled();
+
+      assert.strictEqual(spaceApi.create.mock.calls.length, 1);
+    });
+
+    test("does not retry a failed drain within the cooldown", async () => {
+      restored = undefined;
+      await spaces.ensureDrained(ALICE);
+      await settled();
+      restored = { did: ALICE, fetchHandler: legacyPds, getTokenInfo: async () => ({ scope }) };
+
+      clock = DRAIN_RETRY_COOLDOWN_MS - 1;
+      await spaces.ensureDrained(ALICE);
+      await settled();
+
+      assert.strictEqual(spaceApi.create.mock.calls.length, 0);
+      assert.strictEqual(warn.mock.calls.length, 1);
+    });
+
+    test("retries a failed drain after the cooldown", async () => {
+      restored = undefined;
+      await spaces.ensureDrained(ALICE);
+      await settled();
+      restored = { did: ALICE, fetchHandler: legacyPds, getTokenInfo: async () => ({ scope }) };
+
+      clock = DRAIN_RETRY_COOLDOWN_MS;
+      await spaces.ensureDrained(ALICE);
+      await settled();
+
+      assert.strictEqual(spaceApi.create.mock.calls.length, 1);
+    });
+
+    test("leaves a user without the grant alone until the cooldown passes", async () => {
+      scope = "atproto repo:app.bsky.feed.post";
+      await spaces.ensureDrained(ALICE);
+      await settled();
+      scope = OAUTH_SCOPE;
+
+      await spaces.ensureDrained(ALICE);
+      await settled();
+
+      assert.strictEqual(spaceApi.create.mock.calls.length, 0);
+    });
   });
 });

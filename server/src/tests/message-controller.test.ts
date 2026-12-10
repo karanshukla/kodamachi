@@ -429,6 +429,15 @@ describe("Messages (Hono)", () => {
       assert.deepStrictEqual(body, { messages: [{ tid: "t1" }] });
     });
 
+    test("starts the inbox space drain for the signed-in user before reading", async () => {
+      const ensureDrained = mock(async () => {});
+      const { app, headers } = makeApp({
+        spaces: { store: {} as any, signIn: mock(async () => undefined), ensureDrained },
+      });
+      await app.request("/messages/foo", { headers });
+      assert.deepStrictEqual(ensureDrained.mock.calls, [["did:foo"]]);
+    });
+
     test("returns 404 when service throws with 'not exist'", async () => {
       const { app, headers } = makeApp({
         serviceOverride: {
@@ -675,7 +684,7 @@ describe("Messages (Hono)", () => {
       const { app, headers, service } = makeApp({
         dbResult: { pdsSyncEnabled: true },
         oauthRestore: restoreSuccess,
-        spaces: { store: {} as any, signIn },
+        spaces: { store: {} as any, signIn, ensureDrained: mock(async () => {}) },
       });
       const res = await app.request("/messages/sync", { method: "POST", headers });
       const body = await res.json();
@@ -693,7 +702,11 @@ describe("Messages (Hono)", () => {
       const { app, headers, service } = makeApp({
         dbResult: { pdsSyncEnabled: true },
         oauthRestore: restoreSuccess,
-        spaces: { store: {} as any, signIn: mock(async () => undefined) },
+        spaces: {
+          store: {} as any,
+          signIn: mock(async () => undefined),
+          ensureDrained: mock(async () => {}),
+        },
       });
       const res = await app.request("/messages/sync", { method: "POST", headers });
       assert.strictEqual(res.status, 200);
@@ -706,6 +719,7 @@ describe("Messages (Hono)", () => {
         oauthRestore: restoreSuccess,
         spaces: {
           store: {} as any,
+          ensureDrained: mock(async () => {}),
           signIn: mock(async () => {
             throw new Error("space host down");
           }),

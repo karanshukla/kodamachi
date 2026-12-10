@@ -223,6 +223,7 @@ export function createMessageHono(ctx: AppContext, deps: MessageDeps = {}): Hono
   app.get("/messages/:recipient", async (c) => {
     const recipient = sessionDid(c);
     if (!recipient) return notAuthenticated(c);
+    await ctx.spaces?.ensureDrained(recipient);
     try {
       const messages = await messageService.getMessages(recipient);
       return c.json({ messages });
