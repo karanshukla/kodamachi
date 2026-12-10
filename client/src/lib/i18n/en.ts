@@ -352,7 +352,7 @@ export const en = {
     heading: "Settings",
     accountOverview: "Account overview",
     updateFailedTitle: "Update failed",
-    pdsSync: "PDS sync",
+    pdsSync: "PDS sync (legacy)",
     messagesInInbox: "Messages in inbox",
     answersOnPds: "Answers on PDS",
     activeSince: "Active since",
@@ -369,7 +369,7 @@ export const en = {
     deleteAccountMessage:
       "Are you sure you want to delete your account and all data? This cannot be undone.",
     pdsSyncDescription: (appName: string) =>
-      `${appName} keeps your anonymous messages in a private space on your Bluesky account. If your account server can't hold one yet, PDS sync saves a copy of each message to your Bluesky PDS (Personal Data Server) instead, where records are public. Turn this off to keep them on ${appName}'s servers only. Posting to Bluesky is unaffected.`,
+      `PDS sync is a legacy feature and will be removed. ${appName} now keeps your anonymous messages in a private space on your Bluesky account automatically, which is more private and better suited to the protocol. Until PDS sync goes, it saves a copy of each message to your Bluesky PDS (Personal Data Server), where records are public. Turn this off to keep them on ${appName}'s servers only. Posting to Bluesky is unaffected.`,
     feedTitle: (appName: string) => `${appName} feed`,
     feedDescription: (appName: string) =>
       `Browse anonymous questions and answers posted by everyone on ${appName} worldwide. This feed may contain content intended for adults. View at your own discretion.`,
@@ -452,7 +452,7 @@ export const en = {
     inbox: {
       heading: "Your inbox",
       body: (appName: string) =>
-        `Questions stay in ${appName}'s database until you delete them. They're also kept in a private space on your Bluesky account. If your account server can't hold one yet, PDS sync can save a copy of each question to your Bluesky account instead, where records are public.`,
+        `Questions stay in ${appName}'s database until you delete them. They're also kept in a private space on your Bluesky account. PDS sync is a legacy option that will be removed. If your account server can't hold a space yet, it can save a copy of each question to your Bluesky account instead, where records are public.`,
     },
     notifications: {
       heading: "Notifications",
