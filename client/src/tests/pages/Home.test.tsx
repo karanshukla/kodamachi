@@ -37,6 +37,15 @@ describe("Home page", () => {
     expect(screen.queryByText(en.home.viewYourMessages)).toBeNull();
   });
 
+  it("links to the privacy page beside the disclaimer", () => {
+    mockUseSession.mockReturnValue({ data: undefined, isLoading: true } as any);
+    renderWithProviders(<Home />);
+    expect(screen.getByRole("link", { name: en.home.privacyLink })).toHaveAttribute(
+      "href",
+      "/privacy"
+    );
+  });
+
   it("shows feature list and Get started button when logged out", () => {
     mockUseSession.mockReturnValue({
       data: { isLoggedIn: false, profile: null },

@@ -354,7 +354,8 @@ export const de = {
     submitAnIssueOnGitHub: "Ein Issue auf GitHub einreichen",
     githubContactLabel: "GitHub - ",
     disclaimer:
-      "Hinweis: Bitte befolge die Nutzungsbedingungen von Bluesky. Cookies werden verwendet, um dich angemeldet zu halten. Diese App enthält keine Moderation.",
+      "Hinweis: Bitte befolge die Nutzungsbedingungen von Bluesky. Diese App enthält keine Moderation.",
+    privacyLink: "Datenschutz",
     mascotCredit: "Maskottchen-Illustration von Angela Clifford",
     welcomeBackGreetingPrefix: "Schön, dich wiederzusehen,",
     viewYourMessages: "Deine Nachrichten ansehen",
@@ -460,5 +461,48 @@ export const de = {
       "Diese Seite existiert nicht. Der Link ist vielleicht veraltet, oder der Nutzername hat sich geändert.",
     goHome: "Zur Startseite",
     yourMessages: "Deine Nachrichten",
+  },
+  privacyPage: {
+    title: "Datenschutz",
+    updated: "Aktualisiert am 10. Dezember 2026",
+    intro: (appName: string) =>
+      `${appName} hat keine Werbung, keine Analyse und kein Tracking und verkauft oder teilt deine Daten nicht.`,
+    signingIn: {
+      heading: "Anmelden",
+      body: (appName: string) =>
+        `Du meldest dich auf dem Server deines Bluesky-Kontos an, daher sieht ${appName} dein Passwort nie. Ein Cookie hält dich angemeldet, bis du dich abmeldest, und ein weiteres leitet dich zu dem unserer Server in den USA oder der EU, der deinem Kontoserver näher ist. ${appName} speichert deine Konto-ID und deine Einstellungen.`,
+    },
+    asking: {
+      heading: "Eine Frage senden",
+      body: (appName: string) =>
+        `Zum Senden einer Frage brauchst du kein Konto. ${appName} speichert die Frage und an wen sie geht, aber nichts darüber, wer sie gesendet hat. Deine IP-Adresse wird genutzt, um Bots abzuwehren und zu begrenzen, wie viele Fragen eine Person senden kann, und wird nicht mit deiner Frage gespeichert. Anubis, die Bot-Prüfung, setzt ein Cookie, sobald dein Browser sie besteht.`,
+    },
+    inbox: {
+      heading: "Dein Posteingang",
+      body: (appName: string) =>
+        `Fragen bleiben in der Datenbank von ${appName}, bis du sie löschst. Unterstützt dein Kontoserver private Spaces, werden sie zusätzlich in einem Space in deinem Bluesky-Konto gespeichert. Mit aktivierter PDS-Synchronisierung wird jede Frage in dein Bluesky-Konto kopiert, wo Einträge öffentlich sind.`,
+    },
+    notifications: {
+      heading: "Benachrichtigungen",
+      body: (appName: string) =>
+        `Push-Benachrichtigungen speichern die Push-Adresse deines Browsers, damit ${appName} dieses Gerät erreichen kann, bis du sie ausschaltest. Wer dem ${appName}-Bot für tägliche Hinweise folgt, folgt ihm ganz normal und öffentlich auf Bluesky.`,
+    },
+    deleting: {
+      heading: "Löschen",
+      body: (appName: string) =>
+        `Eine gelöschte Frage verschwindet überall, wo ${appName} sie gespeichert hat. „Meine Daten löschen“ in den Einstellungen entfernt deine Fragen, deine Einstellungen und die Kopien in deinem Bluesky-Konto. Antworten, die du gepostet hast, bleiben auf Bluesky, bis du sie dort löschst.`,
+    },
+    bluesky: {
+      heading: "Bluesky",
+      body: "Antworten werden in deinem Bluesky-Konto und im Netzwerk veröffentlicht, wo sie öffentlich sind. Profile, Avatare und Posts werden von den Diensten von Bluesky geladen.",
+      policyLink: "Für diese Daten gilt die Datenschutzerklärung von Bluesky.",
+    },
+    questions: {
+      heading: "Fragen",
+      askOnBluesky: "Schreib uns auf Bluesky unter",
+      orOpenAnIssue: "oder eröffne ein Issue auf",
+      githubLink: "GitHub",
+      changes: "Ändert sich diese Seite, ändert sich auch das Datum oben.",
+    },
   },
 } satisfies Messages;

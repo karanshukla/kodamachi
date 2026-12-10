@@ -352,7 +352,8 @@ export const es = {
     submitAnIssueOnGitHub: "Envía un issue en GitHub",
     githubContactLabel: "GitHub - ",
     disclaimer:
-      "Aviso: sigue las condiciones de servicio de Bluesky. Se usan cookies para mantener tu sesión iniciada. Esta app no incluye moderación.",
+      "Aviso: sigue las condiciones de servicio de Bluesky. Esta app no incluye moderación.",
+    privacyLink: "Privacidad",
     mascotCredit: "Ilustración de la mascota por Angela Clifford",
     welcomeBackGreetingPrefix: "Qué bueno verte de nuevo,",
     viewYourMessages: "Ver tus mensajes",
@@ -448,5 +449,48 @@ export const es = {
       "Esa página no existe. Puede que el enlace sea antiguo o que el usuario haya cambiado.",
     goHome: "Ir al inicio",
     yourMessages: "Tus mensajes",
+  },
+  privacyPage: {
+    title: "Privacidad",
+    updated: "Actualizado el 10 de diciembre de 2026",
+    intro: (appName: string) =>
+      `${appName} no tiene anuncios, analíticas ni rastreo, y no vende ni comparte tus datos.`,
+    signingIn: {
+      heading: "Iniciar sesión",
+      body: (appName: string) =>
+        `Inicias sesión en el servidor de tu cuenta de Bluesky, así que ${appName} nunca ve tu contraseña. Una cookie mantiene tu sesión hasta que la cierras, y otra te envía al de nuestros servidores, en EE. UU. o la UE, que esté más cerca del servidor de tu cuenta. ${appName} guarda el identificador de tu cuenta y tus ajustes.`,
+    },
+    asking: {
+      heading: "Enviar una pregunta",
+      body: (appName: string) =>
+        `Enviar una pregunta no requiere cuenta. ${appName} guarda la pregunta y a quién va dirigida, y nada sobre quién la envió. Tu dirección IP se usa para frenar bots y limitar cuántas preguntas puede enviar una persona, y no se guarda con tu pregunta. Anubis, la comprobación anti-bots, pone una cookie cuando tu navegador la supera.`,
+    },
+    inbox: {
+      heading: "Tu bandeja de entrada",
+      body: (appName: string) =>
+        `Las preguntas se quedan en la base de datos de ${appName} hasta que las borras. Si el servidor de tu cuenta admite espacios privados, también se guardan en uno de tu cuenta de Bluesky. Con la sincronización PDS activada, cada pregunta se copia a tu cuenta de Bluesky, donde los registros son públicos.`,
+    },
+    notifications: {
+      heading: "Notificaciones",
+      body: (appName: string) =>
+        `Las notificaciones push guardan la dirección push de tu navegador para que ${appName} pueda llegar a este dispositivo, hasta que las desactivas. Seguir al bot de ${appName} para los avisos diarios es un seguimiento normal y público en Bluesky.`,
+    },
+    deleting: {
+      heading: "Borrar",
+      body: (appName: string) =>
+        `Borrar una pregunta la elimina de todos los sitios donde ${appName} la guardó. «Eliminar mis datos», en Ajustes, borra tus preguntas, tus ajustes y las copias en tu cuenta de Bluesky. Las respuestas que publicaste siguen en Bluesky hasta que las borres allí.`,
+    },
+    bluesky: {
+      heading: "Bluesky",
+      body: "Las respuestas se publican en tu cuenta de Bluesky y en la red, donde son públicas. Los perfiles, avatares y posts se cargan desde los servicios de Bluesky.",
+      policyLink: "La política de privacidad de Bluesky cubre esos datos.",
+    },
+    questions: {
+      heading: "¿Preguntas?",
+      askOnBluesky: "Escríbenos en Bluesky a",
+      orOpenAnIssue: "o abre un issue en",
+      githubLink: "GitHub",
+      changes: "Si esta página cambia, la fecha de arriba también.",
+    },
   },
 } satisfies Messages;

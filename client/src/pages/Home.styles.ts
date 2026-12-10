@@ -63,3 +63,7 @@ export const heroMascot: CSSProperties = {
   margin: 0,
   flexShrink: 0,
 };
+
+export const privacyLink: CSSProperties = {
+  color: link,
+};
