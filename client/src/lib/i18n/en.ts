@@ -452,7 +452,7 @@ export const en = {
     inbox: {
       heading: "Your inbox",
       body: (appName: string) =>
-        `Questions stay in ${appName}'s database until you delete them. If your account server supports private spaces, they're also kept in one on your Bluesky account. With PDS sync on, a copy of each question is saved to your Bluesky account, where records are public.`,
+        `Questions stay in ${appName}'s database until you delete them. They're also kept in a private space on your Bluesky account. If your account server can't hold one yet, PDS sync can save a copy of each question to your Bluesky account instead, where records are public.`,
     },
     notifications: {
       heading: "Notifications",
