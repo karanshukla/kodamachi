@@ -62,19 +62,37 @@ export interface InboxSpacesDeps {
   bot(): Promise<AccountAgent>;
   openRepo: OpenQuestionRepo;
   spaceApi: SpaceApi;
+  /** Only for tests: the clock the retry cooldown runs on. */
+  now?: () => number;
 }
+
+/** How long a user whose drain failed, or who cannot have a space, is left alone. */
+export const DRAIN_RETRY_COOLDOWN_MS = 5 * 60 * 1000;
 
 /** Everything the inbox-space migration needs, built once at boot. */
 export interface InboxSpaces {
   store: InboxStore;
-  /** Provisions the signed-in user's space and drains their inbox into it, if their grant allows. */
+  /**
+   * Provisions the signed-in user's space and drains their inbox into it, if their grant allows.
+   * Concurrent calls for one user share a single run.
+   */
   signIn(did: string): Promise<DrainOutcome | undefined>;
+  /**
+   * Starts moving a user who is not drained yet into their space and returns
+   * without waiting for it. Never rejects, and leaves a user alone for
+   * {@link DRAIN_RETRY_COOLDOWN_MS} after a failed or inapplicable attempt, so a
+   * client polling every few seconds does not retry each time.
+   */
+  ensureDrained(did: string): Promise<void>;
 }
 
 /**
  * @see [inbox-spaces.test.ts](../tests/inbox-spaces.test.ts) — "provisions and
  * drains a user who granted the inbox space" and "leaves a user without the
- * grant on the table".
+ * grant on the table". `ensureDrained`: "drains an undrained user on first
+ * read", "does not drain a user who is already drained", "starts one drain for
+ * concurrent reads", "does not retry a failed drain within the cooldown" and
+ * "retries a failed drain after the cooldown".
  */
 export function createInboxSpaces(
   db: Database,
@@ -99,14 +117,41 @@ export function createInboxSpaces(
   );
   const drain = new InboxDrain(owned, table, marker, logger, queue);
 
+  const signIn = async (did: string): Promise<DrainOutcome | undefined> => {
+    const session = await restore(did);
+    const { scope } = await session.getTokenInfo();
+    if (!grantsInboxSpace(scope)) return undefined;
+    await provisioner.ensure(did, session);
+    return await drain.run(did, new Agent(session));
+  };
+
+  const inFlight = new Map<string, Promise<DrainOutcome | undefined>>();
+  const signInOnce = (did: string): Promise<DrainOutcome | undefined> => {
+    const running = inFlight.get(did);
+    if (running) return running;
+    const started = signIn(did).finally(() => inFlight.delete(did));
+    inFlight.set(did, started);
+    return started;
+  };
+
+  const now = deps.now ?? Date.now;
+  const retryAfter = new Map<string, number>();
+
   return {
     store: new DualWriteInboxStore(table, new SpaceInboxStore(queue, owned), marker, logger),
-    async signIn(did) {
-      const session = await restore(did);
-      const { scope } = await session.getTokenInfo();
-      if (!grantsInboxSpace(scope)) return undefined;
-      await provisioner.ensure(did, session);
-      return await drain.run(did, new Agent(session));
+    signIn: signInOnce,
+    async ensureDrained(did) {
+      try {
+        if (await marker.isDrained(did)) return;
+        if ((retryAfter.get(did) ?? 0) > now()) return;
+        retryAfter.set(did, now() + DRAIN_RETRY_COOLDOWN_MS);
+        signInOnce(did).then(
+          (outcome) => outcome && retryAfter.delete(did),
+          (err: unknown) => logger.warn({ err, did }, "Inbox space drain on read failed")
+        );
+      } catch (err) {
+        logger.warn({ err, did }, "Could not check whether the inbox is drained");
+      }
     },
   };
 }
