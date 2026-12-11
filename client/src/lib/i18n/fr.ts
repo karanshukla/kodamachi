@@ -368,7 +368,7 @@ export const fr = {
     heading: "Paramètres",
     accountOverview: "Aperçu du compte",
     updateFailedTitle: "Échec de la mise à jour",
-    pdsSync: "Synchronisation PDS",
+    pdsSync: "Synchronisation PDS (obsolète)",
     messagesInInbox: "Messages dans la boîte de réception",
     answersOnPds: "Réponses sur le PDS",
     activeSince: "Actif depuis",
@@ -385,7 +385,7 @@ export const fr = {
     deleteAccountMessage:
       "Es-tu sûr de vouloir supprimer ton compte et toutes tes données ? Cette action est irréversible.",
     pdsSyncDescription: (appName: string) =>
-      `${appName} garde tes messages anonymes dans un espace privé de ton compte Bluesky. Si le serveur de ton compte ne peut pas encore en héberger un, la synchronisation PDS enregistre à la place une copie de chaque message dans ton PDS Bluesky (serveur de données personnel), où les enregistrements sont publics. Désactive ceci pour les garder uniquement sur les serveurs de ${appName}. La publication sur Bluesky n'est pas affectée.`,
+      `La synchronisation PDS est une fonctionnalité obsolète qui sera supprimée. ${appName} garde désormais automatiquement tes messages anonymes dans un espace privé de ton compte Bluesky, ce qui est plus privé et mieux adapté au protocole. D'ici là, la synchronisation PDS enregistre une copie de chaque message dans ton PDS Bluesky (serveur de données personnel), où les enregistrements sont publics. Désactive ceci pour les garder uniquement sur les serveurs de ${appName}. La publication sur Bluesky n'est pas affectée.`,
     feedTitle: (appName: string) => `Flux ${appName}`,
     feedDescription: (appName: string) =>
       `Parcours les questions et réponses anonymes publiées par tout le monde sur ${appName} à travers le monde. Ce flux peut contenir du contenu réservé aux adultes. Consulte-le à tes propres risques.`,
@@ -469,7 +469,7 @@ export const fr = {
     inbox: {
       heading: "Ta boîte de réception",
       body: (appName: string) =>
-        `Les questions restent dans la base de données de ${appName} jusqu'à ce que tu les supprimes. Elles sont aussi gardées dans un espace privé de ton compte Bluesky. Si le serveur de ton compte ne peut pas encore en héberger un, la synchronisation PDS peut copier chaque question dans ton compte Bluesky à la place, où les enregistrements sont publics.`,
+        `Les questions restent dans la base de données de ${appName} jusqu'à ce que tu les supprimes. Elles sont aussi gardées dans un espace privé de ton compte Bluesky. La synchronisation PDS est une option obsolète qui sera supprimée. Si le serveur de ton compte ne peut pas encore héberger d'espace, elle peut copier chaque question dans ton compte Bluesky à la place, où les enregistrements sont publics.`,
     },
     notifications: {
       heading: "Notifications",
