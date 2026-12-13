@@ -36,7 +36,7 @@
     "@vitejs/plugin-react": "^6.2.1",
     "@vitest/coverage-istanbul": "^5.1.2",
     "happy-dom": "^21.0.4",
-    "msw": "^3.0.3",
+    "msw": "^3.0.10",
     "oxlint": "^1.97.0",
     "postcss": "^8.5.32",
     "postcss-preset-mantine": "^1.18.0",
