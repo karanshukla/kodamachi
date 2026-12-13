@@ -83,17 +83,17 @@
       "dependencies": {
         "@atproto-labs/did-resolver": "^0.4.0",
         "@atproto-labs/fetch-node": "0.3.7",
-        "@atproto/api": "^0.33.1",
+        "@atproto/api": "^0.33.3",
         "@atproto/common": "^0.8.15",
-        "@atproto/identity": "^0.5.29",
-        "@atproto/lex-client": "^0.7.2",
-        "@atproto/lex-password-session": "^0.3.9",
+        "@atproto/identity": "^0.5.30",
+        "@atproto/lex-client": "^0.7.3",
+        "@atproto/lex-password-session": "^0.3.10",
         "@atproto/lex-schema": "^0.4.0",
-        "@atproto/lex-space": "0.1.0",
+        "@atproto/lex-space": "0.1.1",
         "@atproto/lexicon": "^0.7.18",
-        "@atproto/oauth-client-node": "^0.5.24",
+        "@atproto/oauth-client-node": "^0.5.25",
         "@atproto/syntax": "^0.8.0",
-        "@atproto/xrpc-server": "^0.13.21",
+        "@atproto/xrpc-server": "^0.13.22",
         "@aturi.to/waypoints": "0.1.4",
         "@axiomhq/pino": "^2.0.0",
         "@hono/zod-validator": "^0.9.1",
@@ -115,7 +115,7 @@
         "zod": "^4.6.7",
       },
       "devDependencies": {
-        "@atproto/lex-cli": "^0.10.23",
+        "@atproto/lex-cli": "^0.10.24",
         "@types/bun": "1.4.4",
         "@types/node": "^26.6.6",
         "@types/pg": "^8.23.1",
@@ -165,7 +165,7 @@
 
     "@atproto-labs/simple-store-memory": ["@atproto-labs/simple-store-memory@0.2.7", "", { "dependencies": { "@atproto-labs/simple-store": "^0.5.2", "lru-cache": "^10.2.0" } }, "sha512-c3SLLf1ztfxdA8ZVtl1Kj47iSRIC/hzPqQHkDm+LOtN3b0znhugn9cIV/Ta6r9JgNBDUYNUAmRXAzRMy1w6JWA=="],
 
-    "@atproto/api": ["@atproto/api@0.33.1", "", { "dependencies": { "@atproto/common-web": "^0.5.21", "@atproto/lexicon": "^0.7.23", "@atproto/syntax": "^0.8.0", "@atproto/xrpc": "^0.8.22", "await-lock": "^3.0.0", "multiformats": "^13.0.0", "tlds": "^1.234.0", "zod": "^3.23.8" } }, "sha512-I0FzFIrbW3/mDzp098qWJnbHvD9wAUDoQ0MA1bchuHM30pFmxKfn94/XELNZJ4Q0ctTmq5TGFbc+21nm4j4Lvg=="],
+    "@atproto/api": ["@atproto/api@0.33.3", "", { "dependencies": { "@atproto/common-web": "^0.5.22", "@atproto/lexicon": "^0.7.24", "@atproto/syntax": "^0.8.0", "@atproto/xrpc": "^0.8.23", "await-lock": "^3.0.0", "multiformats": "^13.0.0", "tlds": "^1.234.0", "zod": "^3.23.8" } }, "sha512-Hir9SCUhS7w61zM+F0wz15j7fu2thk0v6yZv7MN2cL6T21xo8wY2JXDFQnLb285lIyUibvoyW8pDc/lDXiwNNg=="],
 
     "@atproto/common": ["@atproto/common@0.8.16", "", { "dependencies": { "@atproto/common-web": "^0.5.22", "@atproto/lex-cbor": "^0.1.12", "@atproto/lex-data": "^0.1.12", "multiformats": "^13.0.0", "pino": "^10.3.1" } }, "sha512-btu3L2Zr+gaOA008VuZFUjxl2HnUSaSD7qyoxoT9ZmxS4piCJvypGzg1TuaHqP6YIkI+NAtvbUoUXNzbRMn17w=="],
 
@@ -175,7 +175,7 @@
 
     "@atproto/did": ["@atproto/did@0.5.7", "", { "dependencies": { "zod": "^3.23.8" } }, "sha512-guqMl4uhhKOiw7qVdmqzg9bGr3Fh/Sp62TIpAgEr8RaNRDW3Zlca+KdOezBLDcZRuF5esbJpHs8ZRBpJ25Kd9Q=="],
 
-    "@atproto/identity": ["@atproto/identity@0.5.29", "", { "dependencies": { "@atproto-labs/fetch-node": "^0.6.0", "@atproto/common-web": "^0.5.21", "@atproto/crypto": "^0.5.9" } }, "sha512-F1dSGF357WRiyq5YM/8k5axCp1I1TIYXV0+TbU37NGzXVmXjEKqvpdypeOLVsBqh1bPLot5KiSOQs2SVqmVLAw=="],
+    "@atproto/identity": ["@atproto/identity@0.5.30", "", { "dependencies": { "@atproto-labs/fetch-node": "^0.6.0", "@atproto/common-web": "^0.5.22", "@atproto/crypto": "^0.5.9" } }, "sha512-tlWfcQfPAVvvQjROfqGqgxXXVtEvXq0Dp8MMtPeXHYFNXGgnAAbrF8IhAQAOEH48S6YWC+m5rHH3NZNoKCnsNg=="],
 
     "@atproto/jwk": ["@atproto/jwk@0.8.0", "", { "dependencies": { "multiformats": "^13.0.0", "zod": "^3.23.8" } }, "sha512-3K7Aq1V3asM7cWwmAzsP4PjoD+EGkCQcf8bBJnwlYtqDpdisn4GNQc7fHUbnT8zczvGbxCCjcndWRlS4iBdH+A=="],
 
@@ -185,35 +185,35 @@
 
     "@atproto/lex-cbor": ["@atproto/lex-cbor@0.1.12", "", { "dependencies": { "@atproto/lex-data": "^0.1.12", "cborg": "^4.5.8", "tslib": "^2.8.1" } }, "sha512-b8k6WEN9XwPU+iJuFUWrpy8wnVeOIQF7rDfNVUwfzoCwatFfTF6LdkaoquPFclIX9qwz6ZY1mNrDu3MlZqZ7Cw=="],
 
-    "@atproto/lex-cli": ["@atproto/lex-cli@0.10.23", "", { "dependencies": { "@atproto/lexicon": "^0.7.23", "@atproto/syntax": "^0.8.0", "chalk": "^4.1.2", "commander": "^9.4.0", "prettier": "^3.9.6", "ts-morph": "^24.0.0", "yesno": "^0.4.0", "zod": "^3.23.8" }, "bin": { "lex": "bin.js" } }, "sha512-E98f0DS/M3e4KSJQ61KiTsFB+enTu+0exnfv+MMQohE/3mKEZrejxyZ+CoD2VmpNcuhZc/icxKA2+8/5TdQGmg=="],
+    "@atproto/lex-cli": ["@atproto/lex-cli@0.10.24", "", { "dependencies": { "@atproto/lexicon": "^0.7.24", "@atproto/syntax": "^0.8.0", "chalk": "^4.1.2", "commander": "^9.4.0", "prettier": "^3.9.6", "ts-morph": "^24.0.0", "yesno": "^0.4.0", "zod": "^3.23.8" }, "bin": { "lex": "bin.js" } }, "sha512-cdZPCbzII8JOtXd9e7u00pbvL3794JqZS0CGQwVXAshFkjquzL+t6nz/gYZGUnDDR5d6auWCtWoruKhm6aBVJQ=="],
 
-    "@atproto/lex-client": ["@atproto/lex-client@0.7.2", "", { "dependencies": { "@atproto/lex-data": "^0.1.11", "@atproto/lex-rpc": "^0.3.2", "@atproto/lex-schema": "^0.4.0", "tslib": "^2.8.1" } }, "sha512-cbbf6hcbB/FTyj0+0Ik6rAjEZNhUAW5FM27wi5cHSRjFqiaa6JFDjJjH1qBo/Fc0NFOYYQABItWatfbqm/fICw=="],
+    "@atproto/lex-client": ["@atproto/lex-client@0.7.4", "", { "dependencies": { "@atproto/lex-data": "^0.1.12", "@atproto/lex-rpc": "^0.3.4", "@atproto/lex-schema": "^0.4.1", "tslib": "^2.8.1" } }, "sha512-v788FoCiTaht7lBWW8fc6dv/2KK1llc/2/q/X8pH+RKpI0x7fcW8fd+6i/8j/31o/uFqMyLfTmKKx9TjHrAGmQ=="],
 
     "@atproto/lex-data": ["@atproto/lex-data@0.1.12", "", { "dependencies": { "multiformats": "^13.0.0", "tslib": "^2.8.1", "unicode-segmenter": "^0.14.0" } }, "sha512-6YZEBboH173tn2drWhiTMe1q5bCrkEJXwFOOLWQW0+7RqRn3qdMlo3YzorLE2rBNSkcezXNKGqCaBq+xn5Ylsg=="],
 
     "@atproto/lex-json": ["@atproto/lex-json@0.2.0", "", { "dependencies": { "@atproto/lex-data": "^0.1.12", "tslib": "^2.8.1" } }, "sha512-Qel0Q7/Ujy8FogJz6uKpGGL6tX7X/4rfjdlUTEQEr3t8qrQqi9PhZh3DBkKwltjE6rzXbqBUD0sROjBgc3TqVQ=="],
 
-    "@atproto/lex-password-session": ["@atproto/lex-password-session@0.3.9", "", { "dependencies": { "@atproto/lex-rpc": "^0.3.2", "@atproto/lex-schema": "^0.4.0", "tslib": "^2.8.1" } }, "sha512-zTzoWULodNi070xGVmxQAO1Jn4yeaZnCFf2JOtpPXt5vqaYLGLNMOP8nKBl9JezUAKP1UptL5jecdPRORClwaA=="],
+    "@atproto/lex-password-session": ["@atproto/lex-password-session@0.3.10", "", { "dependencies": { "@atproto/lex-rpc": "^0.3.3", "@atproto/lex-schema": "^0.4.1", "tslib": "^2.8.1" } }, "sha512-FZN/k+4l2dXk3X9QbWHD4y89wsDmS6ItUvp/l4jS1WnnU8fXkjzpf5/uAhR4GwUyMK2k8L11GN9Lu4FY3H6msw=="],
 
-    "@atproto/lex-rpc": ["@atproto/lex-rpc@0.3.2", "", { "dependencies": { "@atproto/lex-cbor": "^0.1.11", "@atproto/lex-data": "^0.1.11", "@atproto/lex-json": "^0.1.11", "@atproto/lex-schema": "^0.4.0", "@atproto/ws-client": "^0.2.4", "tslib": "^2.8.1" } }, "sha512-PxqGvzQ+ZrXgvWTowURBeBe0Cvurch+RTmCCYalmYA5smDeBCApnhwy6YMulgXCzfoRmlb+UR5RBcbU8iyTIZQ=="],
+    "@atproto/lex-rpc": ["@atproto/lex-rpc@0.3.4", "", { "dependencies": { "@atproto/lex-cbor": "^0.1.12", "@atproto/lex-data": "^0.1.12", "@atproto/lex-json": "^0.2.0", "@atproto/lex-schema": "^0.4.1", "@atproto/ws-client": "^0.2.4", "tslib": "^2.8.1" } }, "sha512-vbsbiYLRYUhdalQABZCwrZ7v6jVpoMw54toShk4EcvoHfkPceMX+wP9BGRBsCpOmqVW4NRux5ilUxULtLDHXPg=="],
 
-    "@atproto/lex-schema": ["@atproto/lex-schema@0.4.0", "", { "dependencies": { "@atproto/lex-data": "^0.1.11", "@atproto/syntax": "^0.8.0", "@standard-schema/spec": "^1.1.0", "tslib": "^2.8.1" } }, "sha512-4ZGNUCqrA87zHPtojqdNTA+WjjkVrzUTPD+UXBXPBbl3vjoxGo5OUnEQdEgXviFucwhul6GdPIRFUhMieXdtNw=="],
+    "@atproto/lex-schema": ["@atproto/lex-schema@0.4.1", "", { "dependencies": { "@atproto/lex-data": "^0.1.12", "@atproto/syntax": "^0.8.0", "@standard-schema/spec": "^1.1.0", "tslib": "^2.8.1" } }, "sha512-f9Nz/63w7lsolMtKTkyiwQ1BXa0tujWx2usUwhiCdOudHEuBwM5dYVzQLzvI7aF6K0XtAXpKS99ryHOB0+maKg=="],
 
-    "@atproto/lex-space": ["@atproto/lex-space@0.1.0", "", { "dependencies": { "@atproto-labs/did-resolver": "^0.4.0", "@atproto-labs/simple-store": "^0.5.2", "@atproto-labs/simple-store-memory": "^0.2.7", "@atproto/crypto": "^0.5.9", "@atproto/did": "^0.5.7", "@atproto/lex-cbor": "^0.1.11", "@atproto/lex-client": "^0.7.2", "@atproto/lex-data": "^0.1.11", "@atproto/lex-schema": "^0.4.0", "@atproto/space": "^0.1.0", "@atproto/syntax": "^0.8.0", "tslib": "^2.8.1" } }, "sha512-hd6fneb5AiZqcVj+A0ReMu/Ehf6jHtU/pZM8t73YHPl+imi3hzDgmZ1a3SGiSA+MHYcnEL0xfcDRYYO0RKlWyw=="],
+    "@atproto/lex-space": ["@atproto/lex-space@0.1.1", "", { "dependencies": { "@atproto-labs/did-resolver": "^0.4.0", "@atproto-labs/simple-store": "^0.5.2", "@atproto-labs/simple-store-memory": "^0.2.7", "@atproto/crypto": "^0.5.9", "@atproto/did": "^0.5.7", "@atproto/lex-cbor": "^0.1.12", "@atproto/lex-client": "^0.7.3", "@atproto/lex-data": "^0.1.12", "@atproto/lex-schema": "^0.4.1", "@atproto/space": "^0.1.1", "@atproto/syntax": "^0.8.0", "tslib": "^2.8.1" } }, "sha512-vPaWqfYmYCmz28yGkLHp7Hlkv3oqyz3dOelSgRhInCE35yHdaXD8lOyTunqOF4OqfUOSkdRHe1AXke4LZAil2A=="],
 
     "@atproto/lexicon": ["@atproto/lexicon@0.7.24", "", { "dependencies": { "@atproto/common-web": "^0.5.22", "@atproto/lex-data": "^0.1.12", "@atproto/lex-json": "^0.2.0", "@atproto/syntax": "^0.8.0", "multiformats": "^13.0.0", "zod": "^3.23.8" } }, "sha512-Rbyaj3MHsMNOGdnOXapQT1rMYcRfIBv7d05WU+AMnwN9MTZCez3rCD0ZdLJsqkK5qEeKqWZmt1DBn1EGkoLbFA=="],
 
     "@atproto/oauth-client": ["@atproto/oauth-client@0.10.2", "", { "dependencies": { "@atproto-labs/did-resolver": "^0.4.0", "@atproto-labs/fetch": "^0.5.0", "@atproto-labs/handle-resolver": "^0.4.12", "@atproto-labs/identity-resolver": "^0.5.0", "@atproto-labs/simple-store": "^0.5.2", "@atproto-labs/simple-store-memory": "^0.2.7", "@atproto/did": "^0.5.7", "@atproto/jwk": "^0.8.0", "@atproto/oauth-resolver": "^0.0.7", "@atproto/oauth-types": "^0.9.0", "@atproto/xrpc": "^0.8.23", "multiformats": "^13.0.0", "zod": "^3.23.8" } }, "sha512-dElXjxTybxE6bcyDy/2EQEny03oQh2hdSbyLLt94GPmEvYXfOchxkzPTgorSCjJTAB7gPiihhuxaMBQa4jQdOA=="],
 
-    "@atproto/oauth-client-node": ["@atproto/oauth-client-node@0.5.24", "", { "dependencies": { "@atproto-labs/did-resolver": "^0.4.0", "@atproto-labs/handle-resolver-node": "^0.2.21", "@atproto-labs/simple-store": "^0.5.2", "@atproto/did": "^0.5.7", "@atproto/jwk": "^0.8.0", "@atproto/jwk-jose": "^0.2.5", "@atproto/jwk-webcrypto": "^0.3.5", "@atproto/oauth-client": "^0.10.1", "@atproto/oauth-types": "^0.9.0" } }, "sha512-TU7GmvwTVrSTSymsknrcTDzmLs2L8dD5zdzaaQ+ipvUfW0cnblF28qbvw3xrhghkIcJ0GQ82Ptlyh48M0VhcBg=="],
+    "@atproto/oauth-client-node": ["@atproto/oauth-client-node@0.5.25", "", { "dependencies": { "@atproto-labs/did-resolver": "^0.4.0", "@atproto-labs/handle-resolver-node": "^0.2.21", "@atproto-labs/simple-store": "^0.5.2", "@atproto/did": "^0.5.7", "@atproto/jwk": "^0.8.0", "@atproto/jwk-jose": "^0.2.5", "@atproto/jwk-webcrypto": "^0.3.5", "@atproto/oauth-client": "^0.10.2", "@atproto/oauth-types": "^0.9.0" } }, "sha512-6KagRap4cXMWJsnbpmiHQ62A6kSPlUwLPA7u4wYi6unwf6VWgZCbMXMDHErQCeAmtjFBhDJupJGZ4aVdHtwomw=="],
 
     "@atproto/oauth-resolver": ["@atproto/oauth-resolver@0.0.7", "", { "dependencies": { "@atproto-labs/fetch": "^0.5.0", "@atproto-labs/identity-resolver": "^0.5.0", "@atproto-labs/simple-store": "^0.5.2", "@atproto-labs/simple-store-memory": "^0.2.7", "@atproto/did": "^0.5.7", "@atproto/oauth-types": "^0.9.0", "zod": "^3.23.8" } }, "sha512-YO/UAtG5+HZUuweZ/1gCzK06SzXa1K71NLIcoqVZUsTq8bWP626kWKSWu4NNg4KvWQ4hYy7yD8PswmtEI8XR/Q=="],
 
     "@atproto/oauth-types": ["@atproto/oauth-types@0.9.0", "", { "dependencies": { "@atproto/did": "^0.5.7", "@atproto/jwk": "^0.8.0", "zod": "^3.23.8" } }, "sha512-dkXZQHNlHhgcGF/Nc6nFGlpQo2JqXqk4gLVWkySeZczj+FM5cuhzTd3Wt2ys8sTOQX2pM0lsHnvaLhkdMjz1Tg=="],
 
-    "@atproto/space": ["@atproto/space@0.1.0", "", { "dependencies": { "@atproto/crypto": "^0.5.9", "@atproto/lex-cbor": "^0.1.11", "@atproto/lex-data": "^0.1.11", "@atproto/lex-schema": "^0.4.0", "@atproto/star": "^0.1.0", "@atproto/syntax": "^0.8.0", "@noble/hashes": "^1.6.1", "structured-headers": "^1.0.1" } }, "sha512-23mnLl6guRWyWOYSDU5b6GGP98P4n5YyqunUO1u6Fe3Df7sjr8WWxkp91dsx6U9S6Qm++SQIxU7R56hFvRFDyw=="],
+    "@atproto/space": ["@atproto/space@0.1.1", "", { "dependencies": { "@atproto/crypto": "^0.5.9", "@atproto/lex-cbor": "^0.1.12", "@atproto/lex-data": "^0.1.12", "@atproto/lex-schema": "^0.4.1", "@atproto/star": "^0.1.1", "@atproto/syntax": "^0.8.0", "@noble/hashes": "^1.6.1", "structured-headers": "^1.0.1" } }, "sha512-O9V+1muhBoK0MQXCijY8U4+PWxws2yIMC/Sm0ujl52ND+16wgVxA7Rz0YO1Ls/cWKx9MoroHpay57MsaCKEvhg=="],
 
-    "@atproto/star": ["@atproto/star@0.1.0", "", { "dependencies": { "@atproto/lex-cbor": "^0.1.11", "@atproto/lex-data": "^0.1.11" } }, "sha512-Mk5dcvtFWhjhkSXVX2mp5mnqcCWK7GWfAAZDKLnEVDHH0ZGb3nX8w23jWmVrfdLwvY1MRFmtptkdZOgcw6Xemw=="],
+    "@atproto/star": ["@atproto/star@0.1.1", "", { "dependencies": { "@atproto/lex-cbor": "^0.1.12", "@atproto/lex-data": "^0.1.12" } }, "sha512-WuJEkM5IYX/6xt+mzQnd9ndXy35Ma58BPG8ArznQ7Fd0PjD3/jFSjGLbTBgY0XRRKqGH+O9Uk3/4SEbJpKmqSQ=="],
 
     "@atproto/syntax": ["@atproto/syntax@0.8.0", "", { "dependencies": { "iso-datestring-validator": "^2.2.2", "tslib": "^2.8.1" } }, "sha512-CSpz8dMBY3dRiIPHtsrT6252dfn4AAHFynqhQqQoqKwht++ZD7PbGgrwfbxB5TgkkfeTz0IEOLmNh/gEgkSWDA=="],
 
@@ -221,7 +221,7 @@
 
     "@atproto/xrpc": ["@atproto/xrpc@0.8.23", "", { "dependencies": { "@atproto/lexicon": "^0.7.24", "zod": "^3.23.8" } }, "sha512-L1i+bL3anuIh6xcbN1KJod6EGXnVYsOlnAA1j365F2cDC7HVQF2jihmOPTias3R9V03qTqE4vXNfkB0wCMKuFQ=="],
 
-    "@atproto/xrpc-server": ["@atproto/xrpc-server@0.13.21", "", { "dependencies": { "@atproto/common": "^0.8.15", "@atproto/crypto": "^0.5.9", "@atproto/lex-cbor": "^0.1.11", "@atproto/lex-client": "^0.7.2", "@atproto/lex-data": "^0.1.11", "@atproto/lex-json": "^0.1.11", "@atproto/lex-schema": "^0.4.0", "@atproto/lexicon": "^0.7.23", "@atproto/ws-client": "^0.2.4", "@atproto/xrpc": "^0.8.22", "body-parser": "^1.20.9", "express": "^4.17.2", "http-errors": "^2.0.0", "mime-types": "^3.0.2", "rate-limiter-flexible": "^2.4.1", "ws": "^8.12.0" } }, "sha512-OpPIfrPne87Gs8cySi02KIFsvMLsdj4KtqDeZXkcXzv3aF5YuYDqUbQkN1g3q5uKP37Ujt5UhN+WqR86g5HAjQ=="],
+    "@atproto/xrpc-server": ["@atproto/xrpc-server@0.13.22", "", { "dependencies": { "@atproto/common": "^0.8.16", "@atproto/crypto": "^0.5.9", "@atproto/lex-cbor": "^0.1.12", "@atproto/lex-client": "^0.7.3", "@atproto/lex-data": "^0.1.12", "@atproto/lex-json": "^0.2.0", "@atproto/lex-schema": "^0.4.1", "@atproto/lexicon": "^0.7.24", "@atproto/ws-client": "^0.2.4", "@atproto/xrpc": "^0.8.23", "body-parser": "^1.20.9", "express": "^4.17.2", "http-errors": "^2.0.0", "mime-types": "^3.0.2", "rate-limiter-flexible": "^2.4.1", "ws": "^8.12.0" } }, "sha512-GnsRxXTmPQlGbebFTrZKuj/8msD4fG3iy6t2S3Zti89xS+oX3F2CoS1fAy9SKFF6GM6AhghjT9seytZVTHt/xA=="],
 
     "@aturi.to/waypoints": ["@aturi.to/waypoints@0.1.4", "", {}, "sha512-MT/86TKJT1KGJ0/gbKa/F+FKsCzO/yqH+sQkNRuP0rd73vV9/fYMJDu3nXRM8qPVwFw4Kg/us68YZpqdyXN7aA=="],
 
@@ -1827,21 +1827,7 @@
 
     "@atproto/lex-cli/zod": ["zod@3.25.76", "", {}, "sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ=="],
 
-    "@atproto/lex-client/@atproto/lex-data": ["@atproto/lex-data@0.1.11", "", { "dependencies": { "multiformats": "^13.0.0", "tslib": "^2.8.1", "unicode-segmenter": "^0.14.0" } }, "sha512-m4fZaj9tGcGlRdsP9fLr8+UCutv8ahClYNGkrS+29ZGcen9E4336wggUyzq/XTOKo69Qa2FRVG79pareXh7mFQ=="],
-
     "@atproto/lex-data/multiformats": ["multiformats@13.4.2", "", {}, "sha512-eh6eHCrRi1+POZ3dA+Dq1C6jhP1GNtr9CRINMb67OKzqW9I5DUuZM/3jLPlzhgpGeiNUlEGEbkCYChXMCc/8DQ=="],
-
-    "@atproto/lex-rpc/@atproto/lex-cbor": ["@atproto/lex-cbor@0.1.11", "", { "dependencies": { "@atproto/lex-data": "^0.1.11", "cborg": "^4.5.8", "tslib": "^2.8.1" } }, "sha512-gcsGIMLJNh9Wxc3h8NxeBvVsFUWpXiGAmwZ6otOqgakdmH8XyUkpVhvdaFRFFIktOeHn95RTYvK29B4FuFg62g=="],
-
-    "@atproto/lex-rpc/@atproto/lex-data": ["@atproto/lex-data@0.1.11", "", { "dependencies": { "multiformats": "^13.0.0", "tslib": "^2.8.1", "unicode-segmenter": "^0.14.0" } }, "sha512-m4fZaj9tGcGlRdsP9fLr8+UCutv8ahClYNGkrS+29ZGcen9E4336wggUyzq/XTOKo69Qa2FRVG79pareXh7mFQ=="],
-
-    "@atproto/lex-rpc/@atproto/lex-json": ["@atproto/lex-json@0.1.11", "", { "dependencies": { "@atproto/lex-data": "^0.1.11", "tslib": "^2.8.1" } }, "sha512-ZsU6qtE0eM5P+gzdZseHwRjOAXIt8K5Q+5Q+clMo6y0VV72ieTUK5WcffNFkj6+NUJIBKGy3QmlbnI6eu4xBZA=="],
-
-    "@atproto/lex-schema/@atproto/lex-data": ["@atproto/lex-data@0.1.11", "", { "dependencies": { "multiformats": "^13.0.0", "tslib": "^2.8.1", "unicode-segmenter": "^0.14.0" } }, "sha512-m4fZaj9tGcGlRdsP9fLr8+UCutv8ahClYNGkrS+29ZGcen9E4336wggUyzq/XTOKo69Qa2FRVG79pareXh7mFQ=="],
-
-    "@atproto/lex-space/@atproto/lex-cbor": ["@atproto/lex-cbor@0.1.11", "", { "dependencies": { "@atproto/lex-data": "^0.1.11", "cborg": "^4.5.8", "tslib": "^2.8.1" } }, "sha512-gcsGIMLJNh9Wxc3h8NxeBvVsFUWpXiGAmwZ6otOqgakdmH8XyUkpVhvdaFRFFIktOeHn95RTYvK29B4FuFg62g=="],
-
-    "@atproto/lex-space/@atproto/lex-data": ["@atproto/lex-data@0.1.11", "", { "dependencies": { "multiformats": "^13.0.0", "tslib": "^2.8.1", "unicode-segmenter": "^0.14.0" } }, "sha512-m4fZaj9tGcGlRdsP9fLr8+UCutv8ahClYNGkrS+29ZGcen9E4336wggUyzq/XTOKo69Qa2FRVG79pareXh7mFQ=="],
 
     "@atproto/lexicon/multiformats": ["multiformats@13.4.2", "", {}, "sha512-eh6eHCrRi1+POZ3dA+Dq1C6jhP1GNtr9CRINMb67OKzqW9I5DUuZM/3jLPlzhgpGeiNUlEGEbkCYChXMCc/8DQ=="],
 
@@ -1855,17 +1841,7 @@
 
     "@atproto/oauth-types/zod": ["zod@3.25.76", "", {}, "sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ=="],
 
-    "@atproto/space/@atproto/lex-cbor": ["@atproto/lex-cbor@0.1.11", "", { "dependencies": { "@atproto/lex-data": "^0.1.11", "cborg": "^4.5.8", "tslib": "^2.8.1" } }, "sha512-gcsGIMLJNh9Wxc3h8NxeBvVsFUWpXiGAmwZ6otOqgakdmH8XyUkpVhvdaFRFFIktOeHn95RTYvK29B4FuFg62g=="],
-
-    "@atproto/space/@atproto/lex-data": ["@atproto/lex-data@0.1.11", "", { "dependencies": { "multiformats": "^13.0.0", "tslib": "^2.8.1", "unicode-segmenter": "^0.14.0" } }, "sha512-m4fZaj9tGcGlRdsP9fLr8+UCutv8ahClYNGkrS+29ZGcen9E4336wggUyzq/XTOKo69Qa2FRVG79pareXh7mFQ=="],
-
-    "@atproto/star/@atproto/lex-cbor": ["@atproto/lex-cbor@0.1.11", "", { "dependencies": { "@atproto/lex-data": "^0.1.11", "cborg": "^4.5.8", "tslib": "^2.8.1" } }, "sha512-gcsGIMLJNh9Wxc3h8NxeBvVsFUWpXiGAmwZ6otOqgakdmH8XyUkpVhvdaFRFFIktOeHn95RTYvK29B4FuFg62g=="],
-
-    "@atproto/star/@atproto/lex-data": ["@atproto/lex-data@0.1.11", "", { "dependencies": { "multiformats": "^13.0.0", "tslib": "^2.8.1", "unicode-segmenter": "^0.14.0" } }, "sha512-m4fZaj9tGcGlRdsP9fLr8+UCutv8ahClYNGkrS+29ZGcen9E4336wggUyzq/XTOKo69Qa2FRVG79pareXh7mFQ=="],
-
     "@atproto/xrpc/zod": ["zod@3.25.76", "", {}, "sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ=="],
-
-    "@atproto/xrpc-server/@atproto/lex-json": ["@atproto/lex-json@0.1.11", "", { "dependencies": { "@atproto/lex-data": "^0.1.11", "tslib": "^2.8.1" } }, "sha512-ZsU6qtE0eM5P+gzdZseHwRjOAXIt8K5Q+5Q+clMo6y0VV72ieTUK5WcffNFkj6+NUJIBKGy3QmlbnI6eu4xBZA=="],
 
     "@atproto/xrpc-server/body-parser": ["body-parser@1.20.9", "", { "dependencies": { "bytes": "~3.1.2", "content-type": "~1.0.5", "debug": "2.6.9", "depd": "2.0.0", "destroy": "~1.2.0", "http-errors": "~2.0.1", "iconv-lite": "~0.4.24", "on-finished": "~2.4.1", "qs": "~6.16.0", "raw-body": "~2.5.3", "type-is": "~1.6.18", "unpipe": "~1.0.0" } }, "sha512-FISIQxV5u91Y9gvuFq3q/tA/qTqLJn3AhRcEvyozyhJTh5OBFFtv827AdHU7Rbyct4r+Ba1/99oFa1Y3yuFsdw=="],
 
@@ -1930,20 +1906,6 @@
     "wrap-ansi/ansi-styles": ["ansi-styles@6.2.3", "", {}, "sha512-4Dj6M28JB+oAH8kFkTLUo+a2jwOFkuqb3yucU0CANcRRUbxS0cP0nZYCGjcc3BNXwRIsUVmDGgzawme7zvJHvg=="],
 
     "wrap-ansi/string-width": ["string-width@7.2.0", "", { "dependencies": { "emoji-regex": "^10.3.0", "get-east-asian-width": "^1.0.0", "strip-ansi": "^7.1.0" } }, "sha512-tsaTIkKW9b4N+AEj+SVA+WhJzV7/zMhcSu78mLKWSk7cXMOSHsBKFWUs0fWwq8QyK3MgJBQRX6Gbi4kYbdvGkQ=="],
-
-    "@atproto/lex-client/@atproto/lex-data/multiformats": ["multiformats@13.4.2", "", {}, "sha512-eh6eHCrRi1+POZ3dA+Dq1C6jhP1GNtr9CRINMb67OKzqW9I5DUuZM/3jLPlzhgpGeiNUlEGEbkCYChXMCc/8DQ=="],
-
-    "@atproto/lex-rpc/@atproto/lex-data/multiformats": ["multiformats@13.4.2", "", {}, "sha512-eh6eHCrRi1+POZ3dA+Dq1C6jhP1GNtr9CRINMb67OKzqW9I5DUuZM/3jLPlzhgpGeiNUlEGEbkCYChXMCc/8DQ=="],
-
-    "@atproto/lex-schema/@atproto/lex-data/multiformats": ["multiformats@13.4.2", "", {}, "sha512-eh6eHCrRi1+POZ3dA+Dq1C6jhP1GNtr9CRINMb67OKzqW9I5DUuZM/3jLPlzhgpGeiNUlEGEbkCYChXMCc/8DQ=="],
-
-    "@atproto/lex-space/@atproto/lex-data/multiformats": ["multiformats@13.4.2", "", {}, "sha512-eh6eHCrRi1+POZ3dA+Dq1C6jhP1GNtr9CRINMb67OKzqW9I5DUuZM/3jLPlzhgpGeiNUlEGEbkCYChXMCc/8DQ=="],
-
-    "@atproto/space/@atproto/lex-data/multiformats": ["multiformats@13.4.2", "", {}, "sha512-eh6eHCrRi1+POZ3dA+Dq1C6jhP1GNtr9CRINMb67OKzqW9I5DUuZM/3jLPlzhgpGeiNUlEGEbkCYChXMCc/8DQ=="],
-
-    "@atproto/star/@atproto/lex-data/multiformats": ["multiformats@13.4.2", "", {}, "sha512-eh6eHCrRi1+POZ3dA+Dq1C6jhP1GNtr9CRINMb67OKzqW9I5DUuZM/3jLPlzhgpGeiNUlEGEbkCYChXMCc/8DQ=="],
-
-    "@atproto/xrpc-server/@atproto/lex-json/@atproto/lex-data": ["@atproto/lex-data@0.1.11", "", { "dependencies": { "multiformats": "^13.0.0", "tslib": "^2.8.1", "unicode-segmenter": "^0.14.0" } }, "sha512-m4fZaj9tGcGlRdsP9fLr8+UCutv8ahClYNGkrS+29ZGcen9E4336wggUyzq/XTOKo69Qa2FRVG79pareXh7mFQ=="],
 
     "@atproto/xrpc-server/body-parser/content-type": ["content-type@1.0.5", "", {}, "sha512-nTjqfcBFEipKdXCv4YDQWCfmcLZKm81ldF0pAopTvyrFGVbcR6P/VAAd5G7N+0tTr8QqiU0tFadD6FK4NtJwOA=="],
 
@@ -2012,8 +1974,6 @@
     "@vitest/istanbul-lib-instrument/rolldown/@rolldown/binding-win32-arm64-msvc": ["@rolldown/binding-win32-arm64-msvc@1.2.14", "", { "os": "win32", "cpu": "arm64" }, "sha512-oA4o5o0S2yB199YyYXDzKUv1Z56Rc+mgOjwm7Z/vJ9Z8igiDPYvoOuDyo6g7AK/ZaF09nPhDKVnGBcYHO11GXA=="],
 
     "@vitest/istanbul-lib-instrument/rolldown/@rolldown/binding-win32-x64-msvc": ["@rolldown/binding-win32-x64-msvc@1.2.14", "", { "os": "win32", "cpu": "x64" }, "sha512-9mE94bf2GZUaR/fUSXCMpBoWkctu421Mi0ORpm4zqfbkjKep7RxzPFa5etcGs5h+2KApoWBOA/hAJa/7saGgEQ=="],
-
-    "@atproto/xrpc-server/@atproto/lex-json/@atproto/lex-data/multiformats": ["multiformats@13.4.2", "", {}, "sha512-eh6eHCrRi1+POZ3dA+Dq1C6jhP1GNtr9CRINMb67OKzqW9I5DUuZM/3jLPlzhgpGeiNUlEGEbkCYChXMCc/8DQ=="],
 
     "@atproto/xrpc-server/body-parser/debug/ms": ["ms@2.0.0", "", {}, "sha512-Tpp60P6IUJDTuOq/5Z8cdskzJujfwqfOTkrwIwj7IRISpnkJnT6SyJ4PCPnGMoFjC9ddhal5KVIYtAt97ix05A=="],
 
