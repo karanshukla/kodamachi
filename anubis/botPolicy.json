@@ -21,6 +21,11 @@
       "action": "DENY"
     },
     {
+      "name": "ai-agents-glm-kimi-qwen",
+      "user_agent_regex": "ChatGLM|AutoGLM|[Zz]hipu|Kimi|Moonshot|Qwen|Tongyi",
+      "action": "DENY"
+    },
+    {
       "name": "static-assets",
       "path_regex": "^/(assets/.*|mascot/[^/]+\\.webp|[^/]+\\.(css|ico|js|json|mjs|png|svg|txt|webmanifest|webp|woff|woff2|xml))$",
       "action": "ALLOW"
