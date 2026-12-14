@@ -78,6 +78,20 @@ describe("anubis bot policy", () => {
     assert.equal(verdict("/profile/someone.bsky.social", "Bluesky Cardyb/1.1"), "ALLOW");
   });
 
+  test("denies GLM, Kimi and Qwen agents on every path, assets included", () => {
+    for (const userAgent of [
+      "Mozilla/5.0 (compatible; ChatGLM-Spider/1.0; +https://www.zhipuai.cn)",
+      "Mozilla/5.0 (compatible; Kimi-User/1.0)",
+      "Mozilla/5.0 (compatible; KimiBot/1.0)",
+      "Mozilla/5.0 (compatible; MoonshotBot/1.0)",
+      "Mozilla/5.0 (compatible; QwenBot/1.0)",
+      "Mozilla/5.0 (compatible; TongyiBot/1.0)",
+    ]) {
+      assert.equal(verdict("/profile/someone.bsky.social", userAgent), "DENY", userAgent);
+      assert.equal(verdict("/assets/index-DeIhOTij.js", userAgent), "DENY", userAgent);
+    }
+  });
+
   test("keeps serving challenges as 200, which the SW guard depends on", () => {
     assert.equal(policy.status_codes.CHALLENGE, 200);
   });
