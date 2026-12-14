@@ -31,6 +31,17 @@ async function patchSettings(page: Page, patch: Record<string, unknown>) {
   return (await res.json()) as Record<string, unknown>;
 }
 
+/**
+ * The page saves a control's change in the background, so a GET straight after
+ * the click can still see the old value. Start this before the click and await
+ * it before reading settings back.
+ */
+function settingsSaved(page: Page) {
+  return page.waitForResponse(
+    (res) => res.request().method() === "POST" && new URL(res.url()).pathname === "/api/settings"
+  );
+}
+
 test.beforeEach(async ({ page }) => {
   await page.goto("/customise");
   await expect(page).toHaveURL(/\/customise/);
@@ -154,17 +165,19 @@ test("message language selector changes locale and is restored afterwards", asyn
   await expect(select).toBeVisible({ timeout: 10_000 });
   await expect(select).toBeEnabled({ timeout: 10_000 });
 
-  const initial = (await getSettings(page)).touchpointLocale ?? "en";
+  const initial = (await getSettings(page)).touchpointLocale ?? null;
 
-  await select.click();
-  await page.getByRole("option", { name: spanish.label, exact: true }).click();
+  try {
+    await select.click();
+    const saved = settingsSaved(page);
+    await page.getByRole("option", { name: spanish.label, exact: true }).click();
+    expect((await saved).ok(), "the language change saved").toBeTruthy();
 
-  let settings = await getSettings(page);
-  expect(settings.touchpointLocale).toBe("es");
-
-  await patchSettings(page, { touchpointLocale: initial === "en" ? null : initial });
-  settings = await getSettings(page);
-  expect(settings.touchpointLocale).toBe(initial === "en" ? null : initial);
+    expect((await getSettings(page)).touchpointLocale).toBe("es");
+  } finally {
+    await patchSettings(page, { touchpointLocale: initial });
+  }
+  expect((await getSettings(page)).touchpointLocale ?? null).toBe(initial);
 });
 
 test("profile card colour swatch changes theme and is restored afterwards", async ({ page }) => {
@@ -174,14 +187,16 @@ test("profile card colour swatch changes theme and is restored afterwards", asyn
 
   const initial = (await getSettings(page)).profileCardTheme ?? null;
 
-  await ember.click();
+  try {
+    const saved = settingsSaved(page);
+    await ember.click();
+    expect((await saved).ok(), "the colour change saved").toBeTruthy();
 
-  let settings = await getSettings(page);
-  expect(settings.profileCardTheme).toBe("ember");
-
-  await patchSettings(page, { profileCardTheme: initial });
-  settings = await getSettings(page);
-  expect(settings.profileCardTheme).toBe(initial);
+    expect((await getSettings(page)).profileCardTheme).toBe("ember");
+  } finally {
+    await patchSettings(page, { profileCardTheme: initial });
+  }
+  expect((await getSettings(page)).profileCardTheme ?? null).toBe(initial);
 });
 
 test("closed inbox shows a not-accepting-messages state on the public profile", async ({
