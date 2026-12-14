@@ -26,6 +26,11 @@
       "action": "DENY"
     },
     {
+      "name": "ai-agent-harnesses",
+      "user_agent_regex": "[Hh]ermes-?[Aa]gent|OpenCode-User|^opencode/|^kilo(/|$)|Charm-Crush|^crush/|Aider/|AgentBot/|Crawl4AI|ExaBot|TavilyBot",
+      "action": "DENY"
+    },
+    {
       "name": "static-assets",
       "path_regex": "^/(assets/.*|mascot/[^/]+\\.webp|[^/]+\\.(css|ico|js|json|mjs|png|svg|txt|webmanifest|webp|woff|woff2|xml))$",
       "action": "ALLOW"
@@ -34,6 +39,11 @@
       "name": "app-shell",
       "path_regex": "^/index\\.html$",
       "action": "ALLOW"
+    },
+    {
+      "name": "http-libraries",
+      "user_agent_regex": "^(python-requests|Python-urllib|aiohttp|python-httpx|httpx|node|undici|axios|node-fetch|Go-http-client|curl|Wget|okhttp|Bun|Deno|reqwest|libwww-perl|Java)([/ ]|$)",
+      "action": "DENY"
     },
     {
       "name": "cardybot-bluesky",

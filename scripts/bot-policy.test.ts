@@ -92,6 +92,57 @@ describe("anubis bot policy", () => {
     }
   });
 
+  test("denies agent harnesses that name themselves, assets included", () => {
+    for (const userAgent of [
+      "Mozilla/5.0 (compatible; HermesAgent/1.0)",
+      "hermes-agent/1.0",
+      "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OpenCode-User/1.0; +https://opencode.ai",
+      "kilo",
+      "crush/1.0",
+      "Mozilla./5.0 (Aider/0.86.0 +https://aider.chat)",
+      "Mozilla/5.0 (compatible; AgentBot/1.0)",
+      "Mozilla/5.0 (compatible; Crawl4AI/1.0)",
+    ]) {
+      assert.equal(verdict("/profile/someone.bsky.social", userAgent), "DENY", userAgent);
+      assert.equal(verdict("/assets/index-DeIhOTij.js", userAgent), "DENY", userAgent);
+    }
+  });
+
+  describe("HTTP library user agents", () => {
+    const libraries = [
+      "python-requests/2.32.3",
+      "Python-urllib/3.12",
+      "aiohttp/3.10.5",
+      "python-httpx/0.27.0",
+      "node",
+      "axios/1.7.7",
+      "Go-http-client/1.1",
+      "curl/8.9.1",
+      "Wget/1.24.5",
+      "Bun/1.4.4",
+    ];
+
+    test("denies app routes", () => {
+      for (const userAgent of libraries) {
+        assert.equal(verdict("/profile/someone.bsky.social", userAgent), "DENY", userAgent);
+        assert.equal(verdict("/", userAgent), "DENY", userAgent);
+      }
+    });
+
+    // A PDS fetches the OAuth client metadata with a plain runtime user agent.
+    test("still allows static files such as the OAuth client metadata", () => {
+      for (const userAgent of libraries) {
+        assert.equal(verdict("/client-metadata.json", userAgent), "ALLOW", userAgent);
+        assert.equal(verdict("/robots.txt", userAgent), "ALLOW", userAgent);
+      }
+    });
+
+    test("does not catch a browser or a named crawler", () => {
+      assert.equal(verdict("/"), "CHALLENGE");
+      assert.equal(verdict("/profile/someone.bsky.social", "Bluesky Cardyb/1.1"), "ALLOW");
+    });
+  });
+
   test("keeps serving challenges as 200, which the SW guard depends on", () => {
     assert.equal(policy.status_codes.CHALLENGE, 200);
   });
@@ -200,9 +251,12 @@ describe("credential and CMS probes", () => {
     assert.notEqual(verdict("/.well-known/atproto-did"), "DENY");
   });
 
-  test("keeps every DENY rule ahead of the first ALLOW, so none can be shadowed", () => {
+  // User-agent DENYs may sit behind the static ALLOW on purpose; see http-libraries.
+  test("keeps every path DENY rule ahead of the first ALLOW, so none can be shadowed", () => {
     const named = policy.bots.filter((rule: { import?: string }) => !rule.import);
-    const lastDeny = named.findLastIndex((rule: { action: string }) => rule.action === "DENY");
+    const lastDeny = named.findLastIndex(
+      (rule: { action: string; path_regex?: string }) => rule.action === "DENY" && rule.path_regex
+    );
     const firstAllow = named.findIndex((rule: { action: string }) => rule.action === "ALLOW");
 
     assert.ok(
