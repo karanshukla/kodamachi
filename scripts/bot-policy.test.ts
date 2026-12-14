@@ -92,6 +92,28 @@ describe("anubis bot policy", () => {
     }
   });
 
+  test("denies agent harnesses that name themselves, assets included", () => {
+    for (const userAgent of [
+      "Mozilla/5.0 (compatible; HermesAgent/1.0)",
+      "hermes-agent/1.0",
+      "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OpenCode-User/1.0; +https://opencode.ai",
+      "kilo",
+      "kilo/7.0.0",
+      "Kilo-Code/7.0.0",
+      "kilocode/7.0.0",
+      "qwen/0.20.0 (+https://qwenlm.github.io/qwen-code-docs/)",
+      "QwenCode/0.20.0 (linux; x64)",
+      "crush/1.0",
+      "Mozilla./5.0 (Aider/0.86.0 +https://aider.chat)",
+      "Mozilla/5.0 (compatible; AgentBot/1.0)",
+      "Mozilla/5.0 (compatible; Crawl4AI/1.0)",
+      "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; KeenableBot/1.0; +https://keenable.ai/bot)",
+    ]) {
+      assert.equal(verdict("/profile/someone.bsky.social", userAgent), "DENY", userAgent);
+      assert.equal(verdict("/assets/index-DeIhOTij.js", userAgent), "DENY", userAgent);
+    }
+  });
+
   test("keeps serving challenges as 200, which the SW guard depends on", () => {
     assert.equal(policy.status_codes.CHALLENGE, 200);
   });

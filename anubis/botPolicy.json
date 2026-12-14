@@ -26,6 +26,11 @@
       "action": "DENY"
     },
     {
+      "name": "ai-agent-harnesses",
+      "user_agent_regex": "[Hh]ermes-?[Aa]gent|OpenCode-User|^opencode/|^kilo(/|$)|Kilo-Code/|^kilocode/|^qwen/|Charm-Crush|^crush/|Aider/|AgentBot/|Crawl4AI|ExaBot|TavilyBot|KeenableBot",
+      "action": "DENY"
+    },
+    {
       "name": "static-assets",
       "path_regex": "^/(assets/.*|mascot/[^/]+\\.webp|[^/]+\\.(css|ico|js|json|mjs|png|svg|txt|webmanifest|webp|woff|woff2|xml))$",
       "action": "ALLOW"
