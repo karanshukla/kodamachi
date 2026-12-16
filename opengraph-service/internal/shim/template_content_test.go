@@ -8,7 +8,7 @@ import (
 func TestBuildOGTemplate_NoDisplayName_DoesNotPrintTheHandleTwice(t *testing.T) {
 	html := BuildOGTemplate(OGInput{DisplayName: "", Handle: "dave.bsky.social"})
 	meta := between(html, `<div class="meta">`, `</div>
-    </div>`)
+      </div>`)
 	if n := strings.Count(meta, "dave.bsky.social"); n != 1 {
 		t.Fatalf("handle appears %d times in the identity block; with no display name it is already the headline\n%s", n, meta)
 	}
@@ -23,7 +23,7 @@ func TestBuildOGTemplate_WithDisplayName_ShowsNameAndHandleRows(t *testing.T) {
 		t.Fatal("the @handle row should be present alongside a display name")
 	}
 	if !strings.Contains(html, "Dave Lister") || !strings.Contains(html, "@dave.bsky.social") {
-		t.Fatalf("both the name and the @handle should render\n%s", between(html, `class="meta"`, "</div>\n    </div>"))
+		t.Fatalf("both the name and the @handle should render\n%s", between(html, `class="meta"`, "</div>\n      </div>"))
 	}
 }
 

@@ -11,11 +11,20 @@ import (
 const wcagAA = 4.5
 
 func TestOGPalette_EveryTextColourClearsAAOnEverySurface(t *testing.T) {
-	for _, bg := range ogSurfaces {
-		for _, fg := range ogTextColors {
-			ratio := contrastRatio(t, fg, bg)
-			if ratio < wcagAA {
-				t.Errorf("%s on %s = %.2f:1, below WCAG AA (%.1f:1)", fg, bg, ratio, wcagAA)
+	pairs := []struct {
+		surfaces []string
+		inks     []string
+	}{
+		{ogLightSurfaces, ogLightTextColors},
+		{ogNavySurfaces, ogNavyTextColors},
+	}
+	for _, group := range pairs {
+		for _, bg := range group.surfaces {
+			for _, fg := range group.inks {
+				ratio := contrastRatio(t, fg, bg)
+				if ratio < wcagAA {
+					t.Errorf("%s on %s = %.2f:1, below WCAG AA (%.1f:1)", fg, bg, ratio, wcagAA)
+				}
 			}
 		}
 	}
@@ -38,8 +47,10 @@ func TestOGPalette_MutedHandleTextOnSurface(t *testing.T) {
 }
 
 func TestOGPalette_ChipTextOnChipBackground(t *testing.T) {
-	if got := contrastRatio(t, ogFillNavy, ogChipBG); got < wcagAA {
-		t.Fatalf("chip label (%s on %s) = %.2f:1, below AA", ogFillNavy, ogChipBG, got)
+	for _, fg := range []string{ogOnNavy, ogOnNavyMuted} {
+		if got := contrastRatio(t, fg, ogChipBG); got < wcagAA {
+			t.Fatalf("chip label (%s on %s) = %.2f:1, below AA", fg, ogChipBG, got)
+		}
 	}
 }
 

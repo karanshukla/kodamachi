@@ -65,10 +65,10 @@ func primarySubtag(locale string) string {
 	return strings.ToLower(locale)
 }
 
-// The palette mirrors client/src/index.css's light-scheme tokens.
+// The palette mirrors client/src/index.css's light-scheme and hero tokens.
 // [TestOGPalette_EveryTextColourClearsAAOnEverySurface] checks every text colour
-// against every surface, and [TestOGTemplate_NoTextSitsOnTheBanner] pins that
-// no text sits on the banner, which makes that check exhaustive.
+// against every surface it can land on, and [TestOGTemplate_NoTextSitsOnTheBanner]
+// pins that no text sits on the banner, which makes that check exhaustive.
 const (
 	// ogFillNavy matches --ds-fill-ink.
 	ogFillNavy = "#10224A"
@@ -78,9 +78,13 @@ const (
 	ogText      = "#111C36" // --ds-ink
 	ogTextMuted = "#63708C"
 
-	// Solid rather than alpha so their contrast is fixed for the test.
-	ogChipBG   = "#F4F6FA"
-	ogHairline = "#E3E8F0"
+	// Foreground and chrome tokens inside the navy ask-box panel. All solid so
+	// contrast is fixed for the AA palette test.
+	ogOnNavy         = "#FFFFFF"
+	ogOnNavyMuted    = "#C4D1E8"
+	ogOnNavyHairline = "#243B6B"
+	ogChipBG         = "#1B3163"
+	ogChipBorderHex  = "#2C4682"
 
 	ogAvatarGlyph = "#FFFFFF"
 
@@ -89,11 +93,15 @@ const (
 	ogBannerScrim = "rgba(0,0,0,0.2)"
 )
 
-// ogSurfaces / ogTextColors enumerate the palette for the contrast test: every
-// text colour must clear AA against every surface it can land on.
+// ogLightSurfaces / ogLightTextColors and ogNavySurfaces / ogNavyTextColors
+// enumerate the surface/ink pairs for the contrast test: every text colour must
+// clear AA against every surface it can land on.
 var (
-	ogSurfaces   = []string{ogSurface, ogChipBG}
-	ogTextColors = []string{ogText, ogTextMuted, ogFillNavy}
+	ogLightSurfaces   = []string{ogSurface}
+	ogLightTextColors = []string{ogText, ogTextMuted, ogFillNavy}
+
+	ogNavySurfaces   = []string{ogFillNavy, ogChipBG}
+	ogNavyTextColors = []string{ogOnNavy, ogOnNavyMuted}
 )
 
 // ogFontStack leads with Noto rather than the app's system stack, which would
@@ -111,34 +119,40 @@ const ogFontLink = `<link href="https://fonts.googleapis.com/css2?family=Noto+Sa
 // The canvas is fixed at 1200x630, so the bands must add up or the prompt
 // grows over the footer. [TestOGGeometry_VerticalBandsFitTheCanvas] adds them up.
 const (
-	bannerHeight  = 170
-	gutter        = 64
-	avatarSize    = 124
-	contentPadBot = 44
+	bannerHeight  = 176
+	gutter        = 56
+	avatarSize    = 140
+	contentPadBot = 36
 
-	nameFontSize     = 50
-	nameLineHeight   = 110
-	avatarToNameGap  = 14
-	handleFontSize   = 27
-	handleLineHeight = 135
+	metaTopGap       = 10
+	brandTopGap      = 24
+	nameFontSize     = 42
+	nameLineHeight   = 112
+	handleFontSize   = 24
+	handleLineHeight = 128
 
-	promptGap        = 28
-	promptFontSize   = 56
+	askBoxGap        = 24
+	askBoxPadTop     = 32
+	askBoxPadX       = 40
+	askBoxPadBot     = 28
+	askBoxRadius     = 24
+	promptFontSize   = 52
 	promptLineHeight = 115
 	promptMaxLines   = 2
 
-	footerPadTop = 26
-	footerBorder = 2
-	markSize     = 44
+	askFooterGap    = 24
+	askFooterPadTop = 22
+	askFooterBorder = 2
+	markSize        = 38
 
-	chipFontSize   = 24
+	chipFontSize   = 23
 	chipLineHeight = 100
-	chipPadY       = 12
+	chipPadY       = 11
 	chipPadX       = 22
 	chipBorder     = 2
 	chipRadiusPx   = 999
 
-	hairlineWidth = footerBorder
+	hairlineWidth = askFooterBorder
 )
 
 // lineBox is the height of a line, from a line-height percentage as the CSS states it.
@@ -167,16 +181,13 @@ const avatarOverlap = avatarSize / 2
 // [TestOGGeometry_AvatarIsARoundedSquareNotACircle] pins that it is not a circle.
 const avatarRadius = avatarSize * 22 / 84
 
-// ogVerticalBands lists the bands down the canvas; the avatar counts only below the seam.
+// ogVerticalBands lists the bands down the canvas; the identity row's text
+// block extends below the avatar's bottom overhang, so it sets the band height.
 var ogVerticalBands = []int{
 	bannerHeight,
-	avatarSize - avatarOverlap,
-	avatarToNameGap,
-	nameLineBox,
-	handleLineBox,
-	promptGap,
-	promptMaxLines * promptLineBox,
-	footerPadTop + footerBorder + footerRowBox,
+	metaTopGap + nameLineBox + handleLineBox,
+	askBoxGap,
+	askBoxPadTop + promptMaxLines*promptLineBox + askFooterGap + askFooterBorder + askFooterPadTop + footerRowBox + askBoxPadBot,
 	contentPadBot,
 }
 
@@ -190,6 +201,9 @@ const shareDomain = "kodamachi.online"
 // built by concatenation because the single-pass Replacer would insert a slot
 // in a substituted value literally ([TestBuildOGTemplate_LeavesNoUnfilledSlots]).
 var brandMark = `<img class="mark" src="` + MarkDataURI + `" alt="" aria-hidden="true">`
+
+// sendIconSVG is a language-neutral arrow badge cue inside the navy ask box.
+const sendIconSVG = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 
 // ogTemplate is expanded by a strings.Replacer, not fmt.Sprintf, because the
 // CSS is full of percentages.
@@ -245,7 +259,18 @@ const ogTemplate = `<!DOCTYPE html>
 
   .identity {
     margin-top: -{{AVATAR_OVERLAP}}px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
     min-width: 0;
+  }
+  .identity-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 22px;
+    min-width: 0;
+    flex: 1;
   }
   .avatar {
     width: {{AVATAR}}px; height: {{AVATAR}}px;
@@ -255,82 +280,114 @@ const ogTemplate = `<!DOCTYPE html>
     border: 6px solid {{SURFACE}};
     display: flex; align-items: center; justify-content: center;
     color: {{AVATAR_GLYPH}};
-    font-size: 58px; font-weight: 600; line-height: 1;
+    font-size: 62px; font-weight: 700; line-height: 1;
+    flex-shrink: 0;
   }
+  /* Starts strictly below the banner seam so text never overlaps the banner photo. */
   .meta {
     min-width: 0;
-    padding-top: {{NAME_GAP}}px;
+    flex: 1;
+    padding-top: {{META_PAD_TOP}}px;
   }
   .name {
-    font-size: {{NAME_FS}}px; font-weight: 600; line-height: {{NAME_LH}};
+    font-size: {{NAME_FS}}px; font-weight: 700; line-height: {{NAME_LH}};
     letter-spacing: -0.03em;
-    max-width: 900px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
   }
   .handle {
     font-size: {{HANDLE_FS}}px; font-weight: 400; line-height: {{HANDLE_LH}};
     color: {{TEXT_MUTED}};
-    max-width: 900px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 12px;
+    flex-shrink: 0;
+    padding-top: {{BRAND_PAD_TOP}}px;
+  }
+  .mark { width: {{MARK_SIZE}}px; height: {{MARK_SIZE}}px; flex-shrink: 0; }
+  .wordmark {
+    font-size: 28px; font-weight: 700; letter-spacing: -0.03em; line-height: 1;
+    color: {{FILL_NAVY}};
   }
 
-  /* Absorbs the leftover space and centres the prompt in it. */
+  /* Navy ask-box panel echoing the app's ask card. */
+  .ask-box {
+    flex: 1;
+    min-height: 0;
+    margin-top: {{ASK_BOX_GAP}}px;
+    background: {{FILL_NAVY}};
+    border-radius: {{ASK_BOX_RADIUS}}px;
+    padding: {{ASK_BOX_PAD_TOP}}px {{ASK_BOX_PAD_X}}px {{ASK_BOX_PAD_BOT}}px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
   .prompt-wrap {
     flex: 1;
     min-height: 0;
     display: flex;
     align-items: center;
-    padding-top: {{PROMPT_GAP}}px;
   }
   .prompt {
     font-size: {{PROMPT_FS}}px; font-weight: 600; line-height: {{PROMPT_LH}};
-    letter-spacing: -0.03em;
-    color: {{FILL_NAVY}};
+    letter-spacing: -0.025em;
+    color: {{ON_NAVY}};
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: {{PROMPT_LINES}};
-    max-width: 1010px;
+    max-width: 100%;
     max-height: {{PROMPT_MAX_H}}px;
     overflow: hidden;
   }
 
   .footer {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 24px;
+    gap: 20px;
+    margin-top: {{ASK_FOOTER_GAP}}px;
     padding-top: {{FOOTER_PAD}}px;
-    border-top: {{HAIRLINE_W}}px solid {{HAIRLINE}};
-  }
-  .brand { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
-  .mark { width: {{MARK_SIZE}}px; height: {{MARK_SIZE}}px; flex-shrink: 0; }
-  .wordmark {
-    font-size: 30px; font-weight: 600; letter-spacing: -0.03em; line-height: 1;
+    border-top: {{HAIRLINE_W}}px solid {{ON_NAVY_HAIRLINE}};
   }
   .chip {
     min-width: 0;
     background: {{CHIP_BG}};
-    border: {{CHIP_BORDER}}px solid {{HAIRLINE}};
-    color: {{TEXT_MUTED}};
+    border: {{CHIP_BORDER}}px solid {{CHIP_BORDER_HEX}};
+    color: {{ON_NAVY_MUTED}};
     font-size: {{CHIP_FS}}px; font-weight: 400; line-height: {{CHIP_LH}};
     padding: {{CHIP_PAD_Y}}px {{CHIP_PAD_X}}px;
     border-radius: {{CHIP_RADIUS}}px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .chip b { color: {{TEXT}}; font-weight: 600; }
+  .chip b { color: {{ON_NAVY}}; font-weight: 600; }
+  .send-cue {
+    width: 48px; height: 48px;
+    border-radius: 999px;
+    background: {{ON_NAVY}};
+    color: {{FILL_NAVY}};
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
 </style>
 </head>
 <body>
   <div class="banner">{{BANNER_IMG}}</div>
   <div class="content">
     <div class="identity">
-      {{AVATAR_EL}}
-      <div class="meta">
-        <div class="name">{{NAME}}</div>
-        {{HANDLE_ROW}}
+      <div class="identity-main">
+        {{AVATAR_EL}}
+        <div class="meta">
+          <div class="name">{{NAME}}</div>
+          {{HANDLE_ROW}}
+        </div>
       </div>
-    </div>
-    <div class="prompt-wrap"><div class="prompt">{{PROMPT}}</div></div>
-    <div class="footer">
       <div class="brand">
         {{MARK_SVG}}
         <div class="wordmark">{{WORDMARK}}</div>
       </div>
-      <div class="chip">{{SHARE_LINK}}</div>
+    </div>
+    <div class="ask-box">
+      <div class="prompt-wrap"><div class="prompt">{{PROMPT}}</div></div>
+      <div class="footer">
+        <div class="chip">{{SHARE_LINK}}</div>
+        <div class="send-cue">{{SEND_ICON}}</div>
+      </div>
     </div>
   </div>
 </body>
@@ -368,23 +425,32 @@ func BuildOGTemplate(in OGInput) string {
 		"{{SURFACE}}", ogSurface,
 		"{{TEXT}}", ogText,
 		"{{TEXT_MUTED}}", ogTextMuted,
+		"{{ON_NAVY}}", ogOnNavy,
+		"{{ON_NAVY_MUTED}}", ogOnNavyMuted,
+		"{{ON_NAVY_HAIRLINE}}", ogOnNavyHairline,
 		"{{CHIP_BG}}", ogChipBG,
-		"{{HAIRLINE}}", ogHairline,
+		"{{CHIP_BORDER_HEX}}", ogChipBorderHex,
 		"{{BANNER_H}}", fmt.Sprint(bannerHeight),
 		"{{GUTTER}}", fmt.Sprint(gutter),
 		"{{AVATAR}}", fmt.Sprint(avatarSize),
 		"{{AVATAR_OVERLAP}}", fmt.Sprint(avatarOverlap),
 		"{{AVATAR_RADIUS}}", fmt.Sprint(avatarRadius),
-		"{{NAME_GAP}}", fmt.Sprint(avatarToNameGap),
+		"{{META_PAD_TOP}}", fmt.Sprint(avatarOverlap+metaTopGap),
+		"{{BRAND_PAD_TOP}}", fmt.Sprint(avatarOverlap+brandTopGap),
 		"{{BANNER_SCRIM}}", ogBannerScrim,
 		"{{PAD_BOT}}", fmt.Sprint(contentPadBot),
 		"{{NAME_FS}}", fmt.Sprint(nameFontSize),
 		"{{NAME_LH}}", cssLineHeight(nameLineHeight),
 		"{{HANDLE_FS}}", fmt.Sprint(handleFontSize),
 		"{{HANDLE_LH}}", cssLineHeight(handleLineHeight),
-		"{{PROMPT_GAP}}", fmt.Sprint(promptGap),
+		"{{ASK_BOX_GAP}}", fmt.Sprint(askBoxGap),
+		"{{ASK_BOX_PAD_TOP}}", fmt.Sprint(askBoxPadTop),
+		"{{ASK_BOX_PAD_X}}", fmt.Sprint(askBoxPadX),
+		"{{ASK_BOX_PAD_BOT}}", fmt.Sprint(askBoxPadBot),
+		"{{ASK_BOX_RADIUS}}", fmt.Sprint(askBoxRadius),
 		"{{PROMPT_FS}}", fmt.Sprint(promptFontSize),
 		"{{PROMPT_LH}}", cssLineHeight(promptLineHeight),
+		"{{ASK_FOOTER_GAP}}", fmt.Sprint(askFooterGap),
 		"{{CHIP_FS}}", fmt.Sprint(chipFontSize),
 		"{{CHIP_LH}}", cssLineHeight(chipLineHeight),
 		"{{CHIP_PAD_Y}}", fmt.Sprint(chipPadY),
@@ -392,11 +458,12 @@ func BuildOGTemplate(in OGInput) string {
 		"{{CHIP_BORDER}}", fmt.Sprint(chipBorder),
 		"{{PROMPT_LINES}}", fmt.Sprint(promptMaxLines),
 		"{{PROMPT_MAX_H}}", fmt.Sprint(promptMaxHeight),
-		"{{FOOTER_PAD}}", fmt.Sprint(footerPadTop),
+		"{{FOOTER_PAD}}", fmt.Sprint(askFooterPadTop),
 		"{{HAIRLINE_W}}", fmt.Sprint(hairlineWidth),
 		"{{CHIP_RADIUS}}", fmt.Sprint(chipRadiusPx),
 		"{{MARK_SVG}}", brandMark,
 		"{{MARK_SIZE}}", fmt.Sprint(markSize),
+		"{{SEND_ICON}}", sendIconSVG,
 		"{{BANNER_IMG}}", buildBannerElement(in.Banner),
 		"{{AVATAR_EL}}", buildAvatarElement(in.Avatar, in.DisplayName, in.Handle),
 		"{{NAME}}", html.EscapeString(name),
