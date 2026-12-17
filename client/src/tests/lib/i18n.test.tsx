@@ -217,7 +217,6 @@ describe("es catalog interpolations", () => {
       "Volviendo a iniciar sesión como @alice.bsky.social…"
     );
     expect(es.home.shareTitle("kodamachi")).toBe("¡Envíame mensajes anónimos en kodamachi!");
-    expect(es.settingsPage.pdsSyncDescription("kodamachi")).toContain("kodamachi");
     expect(es.settingsPage.feedTitle("kodamachi")).toBe("Feed de kodamachi");
     expect(es.settingsPage.feedDescription("kodamachi")).toContain("kodamachi");
     expect(es.settingsPage.dailyNotificationsDescription("kodamachi")).toContain("kodamachi");
@@ -251,7 +250,6 @@ describe("pt/de/fr catalog interpolations", () => {
       "Entrando novamente como @alice.bsky.social…"
     );
     expect(pt.home.shareTitle("kodamachi")).toBe("Envie mensagens anônimas para mim no kodamachi!");
-    expect(pt.settingsPage.pdsSyncDescription("kodamachi")).toContain("kodamachi");
     expect(pt.settingsPage.feedTitle("kodamachi")).toBe("Feed do kodamachi");
     expect(pt.settingsPage.feedDescription("kodamachi")).toContain("kodamachi");
     expect(pt.settingsPage.dailyNotificationsDescription("kodamachi")).toContain("kodamachi");
@@ -283,7 +281,6 @@ describe("pt/de/fr catalog interpolations", () => {
       "Du wirst erneut als @alice.bsky.social angemeldet…"
     );
     expect(de.home.shareTitle("kodamachi")).toBe("Sende mir anonyme Nachrichten auf kodamachi!");
-    expect(de.settingsPage.pdsSyncDescription("kodamachi")).toContain("kodamachi");
     expect(de.settingsPage.feedTitle("kodamachi")).toBe("kodamachi-Feed");
     expect(de.settingsPage.feedDescription("kodamachi")).toContain("kodamachi");
     expect(de.settingsPage.dailyNotificationsDescription("kodamachi")).toContain("kodamachi");
@@ -315,7 +312,6 @@ describe("pt/de/fr catalog interpolations", () => {
     expect(fr.home.shareTitle("kodamachi")).toBe(
       "Envoie-moi des messages anonymes sur kodamachi !"
     );
-    expect(fr.settingsPage.pdsSyncDescription("kodamachi")).toContain("kodamachi");
     expect(fr.settingsPage.feedTitle("kodamachi")).toBe("Flux kodamachi");
     expect(fr.settingsPage.feedDescription("kodamachi")).toContain("kodamachi");
     expect(fr.settingsPage.dailyNotificationsDescription("kodamachi")).toContain("kodamachi");

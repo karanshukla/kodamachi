@@ -32,7 +32,6 @@ function mockSettings(overrides: Record<string, unknown> = {}) {
   return {
     data: {
       did: "did:example:user",
-      pdsSyncEnabled: 1,
       imageTheme: "default",
       inboxEnabled: 1,
       profanityFilterEnabled: 0,

@@ -320,7 +320,7 @@ describe("Messages page — pinning and threaded replies", () => {
     pinAnsweredMessage("at://did:plc:xyz/app.bsky.feed.post/abc");
     setupMocks();
     mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: false, imageTheme: "default", defaultClient: "deer" },
+      data: { imageTheme: "default", defaultClient: "deer" },
       isLoading: false,
     } as any);
     renderWithProviders(<Messages />);

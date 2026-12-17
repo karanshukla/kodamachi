@@ -13,7 +13,7 @@
 
 ## What It Does
 
-kodamachi lets Bluesky users receive anonymous questions via a public inbox link and post answers (optionally with a styled image card) directly to their Bluesky feed. Bluesky (AT Protocol) serves as both the identity provider (OAuth) and a secondary data store via PDS sync.
+kodamachi lets Bluesky users receive anonymous questions via a public inbox link and post answers (optionally with a styled image card) directly to their Bluesky feed. Bluesky (AT Protocol) serves as the identity provider (OAuth), and questions are also kept in a private inbox space on the user's Bluesky account where their server supports it.
 
 The companion [kodamachi-feed](https://github.com/karanshukla/kodamachi-feed) repo is a Bluesky custom feed generator that surfaces answered questions on the network.
 

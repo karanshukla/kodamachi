@@ -47,7 +47,8 @@ export type UserProfile = {
 /** Boolean columns are read/written through `lib/db-boolean`, not directly. */
 export type UserSettings = {
   did: string;
-  pdsSyncEnabled: number;
+  /** Unread since PDS sync was removed; dropped along with the `message` table. */
+  pdsSyncEnabled: Generated<number>;
   imageTheme: string;
   inboxEnabled: number;
   profanityFilterEnabled: number;

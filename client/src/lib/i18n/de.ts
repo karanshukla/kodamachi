@@ -368,9 +368,7 @@ export const de = {
     heading: "Einstellungen",
     accountOverview: "Kontoübersicht",
     updateFailedTitle: "Aktualisierung fehlgeschlagen",
-    pdsSync: "PDS-Synchronisierung (veraltet)",
     messagesInInbox: "Nachrichten im Posteingang",
-    answersOnPds: "Antworten im PDS",
     activeSince: "Aktiv seit",
     pdsLabel: "PDS",
     defaultClient: "Bevorzugter Client",
@@ -384,8 +382,6 @@ export const de = {
     deleteAccountTitle: "Konto löschen",
     deleteAccountMessage:
       "Möchtest du dein Konto und alle Daten wirklich löschen? Dies kann nicht rückgängig gemacht werden.",
-    pdsSyncDescription: (appName: string) =>
-      `Die PDS-Synchronisierung ist eine veraltete Funktion und wird entfernt. ${appName} speichert deine anonymen Nachrichten jetzt automatisch in einem privaten Space in deinem Bluesky-Konto, was privater und besser auf das Protokoll abgestimmt ist. Bis die PDS-Synchronisierung entfällt, speichert sie eine Kopie jeder Nachricht in deinem Bluesky-PDS (Personal Data Server), wo Einträge öffentlich sind. Deaktiviere dies, um sie nur auf den Servern von ${appName} zu behalten. Das Posten auf Bluesky ist davon nicht betroffen.`,
     feedTitle: (appName: string) => `${appName}-Feed`,
     feedDescription: (appName: string) =>
       `Entdecke anonyme Fragen und Antworten, die von allen auf ${appName} weltweit veröffentlicht wurden. Dieser Feed kann Inhalte für Erwachsene enthalten. Nutzung auf eigenes Risiko.`,
@@ -431,8 +427,6 @@ export const de = {
       SETTINGS_UPDATE_FAILED:
         "Wir konnten deine Einstellungen nicht speichern. Bitte versuche es erneut.",
       STATS_FETCH_FAILED: "Wir konnten deine Statistiken nicht laden. Bitte versuche es erneut.",
-      PDS_INFO_FETCH_FAILED:
-        "Wir konnten deine PDS-Informationen nicht laden. Bitte versuche es erneut.",
       PUSH_NOT_CONFIGURED: "Push-Benachrichtigungen sind auf diesem Server nicht verfügbar.",
       PUSH_SUBSCRIBE_FAILED:
         "Wir konnten Push-Benachrichtigungen nicht aktivieren. Bitte versuche es erneut.",
@@ -480,7 +474,7 @@ export const de = {
     inbox: {
       heading: "Dein Posteingang",
       body: (appName: string) =>
-        `Fragen bleiben in der Datenbank von ${appName}, bis du sie löschst. Sie werden außerdem in einem privaten Space in deinem Bluesky-Konto gespeichert. Die PDS-Synchronisierung ist eine veraltete Option und wird entfernt. Kann dein Kontoserver noch keinen Space bereitstellen, kann sie stattdessen jede Frage in dein Bluesky-Konto kopieren, wo Einträge öffentlich sind.`,
+        `Fragen bleiben in der Datenbank von ${appName}, bis du sie löschst. Unterstützt dein Kontoserver Spaces, werden sie außerdem in einem privaten Space in deinem Bluesky-Konto gespeichert.`,
     },
     notifications: {
       heading: "Benachrichtigungen",

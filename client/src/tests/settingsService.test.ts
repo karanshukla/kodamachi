@@ -68,7 +68,6 @@ describe("settingsService", () => {
 
   const mockUserSettings: UserSettings = {
     did: mockDid,
-    pdsSyncEnabled: 1,
     imageTheme: "default",
     inboxEnabled: 1,
     profanityFilterEnabled: 1,
@@ -83,7 +82,7 @@ describe("settingsService", () => {
   };
 
   const mockUpdatedSettings: Partial<UserSettings> = {
-    pdsSyncEnabled: false,
+    inboxEnabled: false,
   };
 
   beforeEach(() => {
@@ -116,14 +115,14 @@ describe("settingsService", () => {
     it("should call apiClient.post with the correct endpoint and data", async () => {
       vi.mocked(apiClient.post).mockResolvedValueOnce({
         ...mockUserSettings,
-        pdsSyncEnabled: 0,
+        inboxEnabled: 0,
       });
 
       const result = await settingsService.updateUserSettings(mockUpdatedSettings);
 
       expect(result).toEqual({
         ...mockUserSettings,
-        pdsSyncEnabled: 0,
+        inboxEnabled: 0,
       });
       expect(apiClient.post).toHaveBeenCalledWith("/settings", mockUpdatedSettings);
     });
@@ -193,7 +192,6 @@ describe("settingsService", () => {
 describe("settings hooks", () => {
   const mockSettings: UserSettings = {
     did: "did:example:123",
-    pdsSyncEnabled: 1,
     imageTheme: "default",
     inboxEnabled: 1,
     profanityFilterEnabled: 1,
@@ -242,7 +240,6 @@ describe("settings hooks", () => {
   it("usePdsInfo returns a query result", () => {
     vi.mocked(apiClient.get).mockResolvedValue({
       pdsUrl: null,
-      recordCount: 0,
     });
     const { result } = renderHook(() => usePdsInfo(), {
       wrapper: makeWrapper(),
@@ -287,7 +284,7 @@ describe("settings hooks", () => {
       wrapper: makeWrapper(),
     });
     await act(async () => {
-      await expect(result.current.save({ pdsSyncEnabled: true })).resolves.toEqual(mockSettings);
+      await expect(result.current.save({ inboxEnabled: true })).resolves.toEqual(mockSettings);
     });
     expect(onSuccess).toHaveBeenCalled();
   });
@@ -299,7 +296,7 @@ describe("settings hooks", () => {
       wrapper: makeWrapper(),
     });
     await act(async () => {
-      await expect(result.current.save({ pdsSyncEnabled: true })).resolves.toBeNull();
+      await expect(result.current.save({ inboxEnabled: true })).resolves.toBeNull();
     });
     expect(onError).toHaveBeenCalledWith({ status: 500, error: "boom" });
   });

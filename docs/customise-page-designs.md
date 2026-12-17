@@ -17,7 +17,7 @@ arranged**, not in what a card looks like.
 
 ## Why `/customise` exists as its own page (and isn't just more of Settings)
 
-`Settings` is about _your account and the app_ — install, PDS sync, push
+`Settings` is about _your account and the app_ — install, push
 notifications, the feed, delete-my-data. It's plumbing.
 
 Every setting routed to `/customise` by the open issues is about _what other
@@ -185,7 +185,7 @@ willing to revisit hierarchy later.
   the page shell, per #273.
 - Persist via the existing `useUpdateUserSettings` mutation
   (`settingsService.ts`); each new setting is a `Partial<UserSettings>` field,
-  same as `pdsSyncEnabled`/`imageTheme`.
+  same as `imageTheme`.
 - Two open product questions block full implementation, not the layout choice:
   #58's reject-vs-mask behaviour and #192's "what does _better_ mean" — the
   mockups surface both rather than assume an answer.

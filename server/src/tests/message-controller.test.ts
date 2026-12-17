@@ -13,7 +13,7 @@ describe("Messages (Hono)", () => {
     mock.clearAllMocks();
   });
 
-  // syncMessages reads user_settings via ctx.db; dbResult is that query's result.
+  // dbResult is what any ctx.db select resolves to.
   function makeCtx(dbResult: any = null): AppContext {
     return {
       db: {
@@ -44,7 +44,7 @@ describe("Messages (Hono)", () => {
       getMessages: mock(async () => []),
       deleteMessage: mock(async () => {}),
       deleteUserData: mock(async () => {}),
-      syncMessages: mock(async () => ({ synced: 1 })),
+      moveLegacyRecordsToInbox: mock(async () => ({ imported: 0, deleted: 0, errors: [] })),
       warmImageService: mock(async () => {}),
       ...overrides,
     };
@@ -639,41 +639,13 @@ describe("Messages (Hono)", () => {
       assert.strictEqual(res.status, 403);
     });
 
-    test("returns 200 with disabled message when no settings row", async () => {
-      const { app, headers } = makeApp({ dbResult: null });
-      const res = await app.request("/messages/sync", { method: "POST", headers });
-      const body = await res.json();
-      assert.deepStrictEqual(body, { success: true, message: "PDS sync is disabled" });
+    const noSpace = (signIn = mock(async () => undefined)) => ({
+      store: {} as any,
+      signIn,
+      ensureDrained: mock(async () => {}),
     });
 
-    test("returns 200 with disabled message when pdsSyncEnabled is false", async () => {
-      const { app, headers } = makeApp({ dbResult: { pdsSyncEnabled: false } });
-      const res = await app.request("/messages/sync", { method: "POST", headers });
-      const body = await res.json();
-      assert.deepStrictEqual(body, { success: true, message: "PDS sync is disabled" });
-    });
-
-    test("returns 401 when pdsSyncEnabled true but agent is null", async () => {
-      const { app, headers } = makeApp({
-        dbResult: { pdsSyncEnabled: true },
-        oauthRestore: restoreNull,
-      });
-      const res = await app.request("/messages/sync", { method: "POST", headers });
-      assert.strictEqual(res.status, 401);
-    });
-
-    test("returns sync result on success", async () => {
-      const { app, headers } = makeApp({
-        dbResult: { pdsSyncEnabled: true },
-        oauthRestore: restoreSuccess,
-        serviceOverride: { syncMessages: mock(async () => ({ synced: 5 })) },
-      });
-      const res = await app.request("/messages/sync", { method: "POST", headers });
-      const body = await res.json();
-      assert.deepStrictEqual(body, { synced: 5 });
-    });
-
-    test("drains into the inbox space instead of syncing, for a user who granted it", async () => {
+    test("drains into the inbox space", async () => {
       const signIn = mock(async () => ({
         backfilled: 2,
         drained: 1,
@@ -682,7 +654,6 @@ describe("Messages (Hono)", () => {
         deleteErrors: [{ rkey: "q9", error: "bot PDS down" }],
       }));
       const { app, headers, service } = makeApp({
-        dbResult: { pdsSyncEnabled: true },
         oauthRestore: restoreSuccess,
         spaces: { store: {} as any, signIn, ensureDrained: mock(async () => {}) },
       });
@@ -691,93 +662,76 @@ describe("Messages (Hono)", () => {
       assert.deepStrictEqual(body, {
         success: true,
         syncedCount: 6,
-        importedCount: 0,
         errorCount: 1,
         errors: [{ tid: "q9", error: "bot PDS down" }],
       });
-      assert.strictEqual(service.syncMessages.mock.calls.length, 0);
+      assert.strictEqual(service.moveLegacyRecordsToInbox.mock.calls.length, 0);
     });
 
-    test("drains into the inbox space even with PDS sync off", async () => {
-      const signIn = mock(async () => ({
-        backfilled: 1,
-        drained: 0,
-        dequeued: 0,
-        skipped: [],
-        deleteErrors: [],
-      }));
+    test("moves legacy records into the table for a user without an inbox space", async () => {
       const { app, headers, service } = makeApp({
-        dbResult: { pdsSyncEnabled: false },
         oauthRestore: restoreSuccess,
-        spaces: { store: {} as any, signIn, ensureDrained: mock(async () => {}) },
-      });
-      const res = await app.request("/messages/sync", { method: "POST", headers });
-      const body = await res.json();
-      assert.strictEqual(signIn.mock.calls.length, 1);
-      assert.strictEqual(body.syncedCount, 1);
-      assert.strictEqual(service.syncMessages.mock.calls.length, 0);
-    });
-
-    test("leaves PDS sync off for a user with PDS sync off and no inbox space", async () => {
-      const { app, headers, service } = makeApp({
-        dbResult: { pdsSyncEnabled: false },
-        oauthRestore: restoreSuccess,
-        spaces: {
-          store: {} as any,
-          signIn: mock(async () => undefined),
-          ensureDrained: mock(async () => {}),
-        },
-      });
-      const res = await app.request("/messages/sync", { method: "POST", headers });
-      const body = await res.json();
-      assert.deepStrictEqual(body, { success: true, message: "PDS sync is disabled" });
-      assert.strictEqual(service.syncMessages.mock.calls.length, 0);
-    });
-
-    test("falls back to PDS sync for a user without the inbox space grant", async () => {
-      const { app, headers, service } = makeApp({
-        dbResult: { pdsSyncEnabled: true },
-        oauthRestore: restoreSuccess,
-        spaces: {
-          store: {} as any,
-          signIn: mock(async () => undefined),
-          ensureDrained: mock(async () => {}),
-        },
-      });
-      const res = await app.request("/messages/sync", { method: "POST", headers });
-      assert.strictEqual(res.status, 200);
-      assert.strictEqual(service.syncMessages.mock.calls.length, 1);
-    });
-
-    test("falls back to PDS sync when the inbox space sign-in fails", async () => {
-      const { app, headers, service } = makeApp({
-        dbResult: { pdsSyncEnabled: true },
-        oauthRestore: restoreSuccess,
-        spaces: {
-          store: {} as any,
-          ensureDrained: mock(async () => {}),
-          signIn: mock(async () => {
-            throw new Error("space host down");
-          }),
-        },
-      });
-      const res = await app.request("/messages/sync", { method: "POST", headers });
-      assert.strictEqual(res.status, 200);
-      assert.strictEqual(service.syncMessages.mock.calls.length, 1);
-    });
-
-    test("returns 500 when syncMessages throws", async () => {
-      const { app, headers } = makeApp({
-        dbResult: { pdsSyncEnabled: true },
-        oauthRestore: restoreSuccess,
+        spaces: noSpace(),
         serviceOverride: {
-          syncMessages: mock(async () => {
-            throw new Error("sync failed");
+          moveLegacyRecordsToInbox: mock(async () => ({
+            imported: 2,
+            deleted: 1,
+            errors: [{ rkey: "q3", error: "delete failed" }],
+          })),
+        },
+      });
+      const res = await app.request("/messages/sync", { method: "POST", headers });
+      const body = await res.json();
+      assert.deepStrictEqual(body, {
+        success: true,
+        syncedCount: 2,
+        errorCount: 1,
+        errors: [{ tid: "q3", error: "delete failed" }],
+      });
+      assert.strictEqual(service.moveLegacyRecordsToInbox.mock.calls.length, 1);
+    });
+
+    test("moves legacy records into the table when spaces are not configured", async () => {
+      const { app, headers, service } = makeApp({ oauthRestore: restoreSuccess });
+      const res = await app.request("/messages/sync", { method: "POST", headers });
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(service.moveLegacyRecordsToInbox.mock.calls.length, 1);
+    });
+
+    test("moves legacy records into the table when the inbox space sign-in fails", async () => {
+      const { app, headers, service } = makeApp({
+        oauthRestore: restoreSuccess,
+        spaces: noSpace(
+          mock(async () => {
+            throw new Error("space host down");
+          })
+        ),
+      });
+      const res = await app.request("/messages/sync", { method: "POST", headers });
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(service.moveLegacyRecordsToInbox.mock.calls.length, 1);
+    });
+
+    test("returns 401 when the agent cannot be restored", async () => {
+      const { app, headers } = makeApp({ oauthRestore: restoreNull, spaces: noSpace() });
+      const res = await app.request("/messages/sync", { method: "POST", headers });
+      assert.strictEqual(res.status, 401);
+    });
+
+    test("returns 500 when moving legacy records fails", async () => {
+      const { app, headers } = makeApp({
+        oauthRestore: restoreSuccess,
+        spaces: noSpace(),
+        serviceOverride: {
+          moveLegacyRecordsToInbox: mock(async () => {
+            throw new Error("list failed");
           }),
         },
       });
       const res = await app.request("/messages/sync", { method: "POST", headers });
+      const body = await res.json();
       assert.strictEqual(res.status, 500);
+      assert.strictEqual(body.error, "PDS_SYNC_FAILED");
     });
   });
 });

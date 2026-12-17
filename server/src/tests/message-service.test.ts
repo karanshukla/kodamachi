@@ -101,7 +101,6 @@ describe("MessageService", () => {
           // One shared row serves both selectAll and select([...]) callers.
           const settingsRow = {
             did: "did:example:user",
-            pdsSyncEnabled: 1,
             imageTheme: "ocean-breeze",
             inboxEnabled: 1,
             profanityFilterEnabled: 0,
@@ -274,7 +273,6 @@ describe("MessageService", () => {
         const chain: any = {
           executeTakeFirst: mock(async () => ({
             did: "did:foo",
-            pdsSyncEnabled: 1,
             imageTheme: "default",
             inboxEnabled: 0,
             profanityFilterEnabled: 0,
@@ -311,7 +309,6 @@ describe("MessageService", () => {
         const chain: any = {
           executeTakeFirst: mock(async () => ({
             did: "did:foo",
-            pdsSyncEnabled: 1,
             imageTheme: "default",
             inboxEnabled: 1,
             profanityFilterEnabled: 1,
@@ -346,7 +343,6 @@ describe("MessageService", () => {
         const chain: any = {
           executeTakeFirst: mock(async () => ({
             did: "did:foo",
-            pdsSyncEnabled: 1,
             imageTheme: "default",
             inboxEnabled: 1,
             profanityFilterEnabled: 1,
@@ -523,263 +519,6 @@ describe("MessageService", () => {
     assert.strictEqual(mockDb.insertInto.mock.calls.length, 0);
   });
 
-  test("syncMessages: pushes DB-only records to PDS when PDS is empty", async () => {
-    mockSelectBuilder.execute.mockImplementationOnce(async () => [
-      { tid: "t1", message: "m", createdAt: "now", recipient: "did:foo" },
-    ]);
-    const result = await messageService.syncMessages("did:foo", mockAgent);
-    assert.strictEqual(result.success, true);
-    assert.strictEqual(result.syncedCount, 1);
-    assert.strictEqual(result.importedCount, 0);
-    assert.strictEqual(result.errorCount, 0);
-    assert.strictEqual(mockAgent.com.atproto.repo.createRecord.mock.calls.length, 1);
-    assert.strictEqual(mockDb.insertInto.mock.calls.length, 0);
-  });
-
-  test("syncMessages: imports PDS-only records to DB when DB is empty", async () => {
-    mockAgent.com.atproto.repo.listRecords.mockImplementationOnce(async () => ({
-      success: true,
-      data: {
-        records: [
-          {
-            uri: "at://did:foo/app.navyfragen.message/pds-only",
-            value: { message: "from pds", createdAt: "now", recipient: "did:foo" },
-          },
-        ],
-        cursor: undefined,
-      },
-    }));
-    mockSelectBuilder.execute.mockImplementationOnce(async () => []);
-    const result = await messageService.syncMessages("did:foo", mockAgent);
-    assert.strictEqual(result.success, true);
-    assert.strictEqual(result.syncedCount, 0);
-    assert.strictEqual(result.importedCount, 1);
-    assert.strictEqual(result.errorCount, 0);
-    assert.strictEqual(mockAgent.com.atproto.repo.createRecord.mock.calls.length, 0);
-    assert.strictEqual(mockDb.insertInto.mock.calls.length, 1);
-  });
-
-  describe("syncMessages files imports under the syncing user", () => {
-    const pdsRecordNaming = (recipient: string) => ({
-      success: true,
-      data: {
-        records: [
-          {
-            uri: "at://did:foo/app.navyfragen.message/pds-only",
-            value: { message: "from pds", createdAt: "now", recipient },
-          },
-        ],
-        cursor: undefined,
-      },
-    });
-
-    test("syncMessages files a record naming the syncing user under that user", async () => {
-      mockAgent.com.atproto.repo.listRecords.mockImplementationOnce(async () =>
-        pdsRecordNaming("did:foo")
-      );
-      mockSelectBuilder.execute.mockImplementationOnce(async () => []);
-
-      await messageService.syncMessages("did:foo", mockAgent);
-
-      assert.strictEqual(lastInsertValues[0].recipient, "did:foo");
-    });
-
-    test("syncMessages files a record naming another recipient under the syncing user", async () => {
-      mockAgent.com.atproto.repo.listRecords.mockImplementationOnce(async () =>
-        pdsRecordNaming("did:victim")
-      );
-      mockSelectBuilder.execute.mockImplementationOnce(async () => []);
-
-      await messageService.syncMessages("did:foo", mockAgent);
-
-      assert.strictEqual(lastInsertValues[0].recipient, "did:foo");
-    });
-  });
-
-  test("syncMessages: skips records present in both DB and PDS", async () => {
-    mockAgent.com.atproto.repo.listRecords.mockImplementationOnce(async () => ({
-      success: true,
-      data: {
-        records: [
-          {
-            uri: "at://did:foo/app.navyfragen.message/shared",
-            value: { message: "hello", createdAt: "now", recipient: "did:foo" },
-          },
-        ],
-        cursor: undefined,
-      },
-    }));
-    mockSelectBuilder.execute.mockImplementationOnce(async () => [
-      { tid: "shared", message: "hello", createdAt: "now", recipient: "did:foo" },
-    ]);
-    const result = await messageService.syncMessages("did:foo", mockAgent);
-    assert.strictEqual(result.syncedCount, 0);
-    assert.strictEqual(result.importedCount, 0);
-    assert.strictEqual(result.errorCount, 0);
-    assert.strictEqual(mockAgent.com.atproto.repo.createRecord.mock.calls.length, 0);
-    assert.strictEqual(mockDb.insertInto.mock.calls.length, 0);
-  });
-
-  test("syncMessages: mixed — pushes DB-only, imports PDS-only, skips overlap", async () => {
-    mockAgent.com.atproto.repo.listRecords.mockImplementationOnce(async () => ({
-      success: true,
-      data: {
-        records: [
-          {
-            uri: "at://did:foo/app.navyfragen.message/pds-only",
-            value: { message: "p", createdAt: "now", recipient: "did:foo" },
-          },
-          {
-            uri: "at://did:foo/app.navyfragen.message/both",
-            value: { message: "b", createdAt: "now", recipient: "did:foo" },
-          },
-        ],
-        cursor: undefined,
-      },
-    }));
-    mockSelectBuilder.execute.mockImplementationOnce(async () => [
-      { tid: "db-only", message: "d", createdAt: "now", recipient: "did:foo" },
-      { tid: "both", message: "b", createdAt: "now", recipient: "did:foo" },
-    ]);
-    const result = await messageService.syncMessages("did:foo", mockAgent);
-    assert.strictEqual(result.syncedCount, 1);
-    assert.strictEqual(result.importedCount, 1);
-    assert.strictEqual(result.errorCount, 0);
-    assert.strictEqual(mockAgent.com.atproto.repo.createRecord.mock.calls.length, 1);
-    assert.strictEqual(mockDb.insertInto.mock.calls.length, 1);
-  });
-
-  test("syncMessages: counts push errors and import errors independently", async () => {
-    mockAgent.com.atproto.repo.listRecords.mockImplementationOnce(async () => ({
-      success: true,
-      data: {
-        records: [
-          {
-            uri: "at://did:foo/app.navyfragen.message/pds-only",
-            value: { message: "p", createdAt: "now", recipient: "did:foo" },
-          },
-        ],
-        cursor: undefined,
-      },
-    }));
-    mockSelectBuilder.execute.mockImplementationOnce(async () => [
-      { tid: "db-only", message: "d", createdAt: "now", recipient: "did:foo" },
-    ]);
-    mockAgent.com.atproto.repo.createRecord.mockImplementationOnce(async () => {
-      throw new Error("push failed");
-    });
-    mockInsertBuilder.execute.mockImplementationOnce(async () => {
-      throw new Error("import failed");
-    });
-    const result = await messageService.syncMessages("did:foo", mockAgent);
-    assert.strictEqual(result.errorCount, 2);
-    assert.strictEqual(result.syncedCount, 0);
-    assert.strictEqual(result.importedCount, 0);
-    assert.ok(result.errors?.some((e) => e.error === "push failed"));
-    assert.ok(result.errors?.some((e) => e.error === "import failed"));
-  });
-
-  test("syncMessages: uses fallback error message when Phase 1 createRecord throws non-Error", async () => {
-    mockAgent.com.atproto.repo.listRecords.mockImplementationOnce(async () => ({
-      success: true,
-      data: { records: [], cursor: undefined },
-    }));
-    mockSelectBuilder.execute.mockImplementationOnce(async () => [
-      { tid: "db-only", message: "d", createdAt: "now", recipient: "did:foo" },
-    ]);
-    mockAgent.com.atproto.repo.createRecord.mockImplementationOnce(async () => {
-      throw "non-Error string";
-    });
-    const result = await messageService.syncMessages("did:foo", mockAgent);
-    assert.strictEqual(result.errorCount, 1);
-    assert.ok(result.errors?.some((e) => e.error === "Unknown error during PDS record creation"));
-  });
-
-  test("syncMessages: uses fallback error message when Phase 2 DB insert throws non-Error", async () => {
-    mockAgent.com.atproto.repo.listRecords.mockImplementationOnce(async () => ({
-      success: true,
-      data: {
-        records: [
-          {
-            uri: "at://did:foo/app.navyfragen.message/pds-only",
-            rkey: "pds-only",
-            value: { message: "p", createdAt: "now", recipient: "did:foo" },
-          },
-        ],
-        cursor: undefined,
-      },
-    }));
-    mockSelectBuilder.execute.mockImplementationOnce(async () => []);
-    mockInsertBuilder.execute.mockImplementationOnce(async () => {
-      throw "non-Error string";
-    });
-    const result = await messageService.syncMessages("did:foo", mockAgent);
-    assert.strictEqual(result.errorCount, 1);
-    assert.ok(result.errors?.some((e) => e.error === "Unknown error during DB import"));
-  });
-
-  test("syncMessages: paginates through multiple pages of PDS records", async () => {
-    let pageCall = 0;
-    mockAgent.com.atproto.repo.listRecords.mockImplementation(async () => {
-      if (pageCall++ === 0) {
-        return {
-          success: true,
-          data: {
-            records: [
-              {
-                uri: "at://did:foo/app.navyfragen.message/p1",
-                value: { message: "m", createdAt: "now", recipient: "did:foo" },
-              },
-            ],
-            cursor: "page2",
-          },
-        };
-      }
-      return {
-        success: true,
-        data: {
-          records: [
-            {
-              uri: "at://did:foo/app.navyfragen.message/p2",
-              value: { message: "m2", createdAt: "now", recipient: "did:foo" },
-            },
-          ],
-          cursor: undefined,
-        },
-      };
-    });
-    mockSelectBuilder.execute.mockImplementationOnce(async () => []);
-    const result = await messageService.syncMessages("did:foo", mockAgent);
-    assert.strictEqual(result.importedCount, 2);
-    assert.strictEqual(mockAgent.com.atproto.repo.listRecords.mock.calls.length, 2);
-  });
-
-  test("syncMessages: stops fetching when listRecords returns success: false", async () => {
-    mockAgent.com.atproto.repo.listRecords.mockImplementationOnce(async () => ({
-      success: false,
-      data: { records: [], cursor: undefined },
-    }));
-    mockSelectBuilder.execute.mockImplementationOnce(async () => []);
-    const result = await messageService.syncMessages("did:foo", mockAgent);
-    assert.strictEqual(result.success, true);
-    assert.strictEqual(result.syncedCount, 0);
-    assert.strictEqual(result.importedCount, 0);
-  });
-
-  test("syncMessages: throws when db.selectFrom(message) fails", async () => {
-    mockAgent.com.atproto.repo.listRecords.mockImplementationOnce(async () => ({
-      success: true,
-      data: { records: [], cursor: undefined },
-    }));
-    mockSelectBuilder.execute.mockImplementationOnce(async () => {
-      throw new Error("db failure");
-    });
-    await assert.rejects(
-      () => messageService.syncMessages("did:foo", mockAgent),
-      /Failed to sync messages to PDS/
-    );
-  });
-
   test("addExampleMessages throws on db error", async () => {
     mockInsertBuilder.execute.mockImplementationOnce(async () => {
       throw new Error("db error");
@@ -822,38 +561,124 @@ describe("MessageService", () => {
     });
   });
 
-  describe("syncMessages and the drain", () => {
-    const question = { tid: "tid", message: "hi", createdAt: "2026-09-01T00:00:00.000Z" };
+  describe("moveLegacyRecordsToInbox", () => {
     let store: MemoryInboxStore;
     let marker: MemoryDrainMarker;
     let service: MessageService;
+
+    const legacy = (rkey: string, value: Record<string, unknown> = {}) => ({
+      uri: `at://did:foo/app.navyfragen.message/${rkey}`,
+      value: {
+        $type: "app.navyfragen.message",
+        message: `question ${rkey}`,
+        createdAt: "2026-09-01T00:00:00.000Z",
+        recipient: "did:plc:foo",
+        ...value,
+      },
+    });
+    const onPds = (...records: ReturnType<typeof legacy>[]) =>
+      mockAgent.com.atproto.repo.listRecords.mockImplementationOnce(async () => ({
+        success: true,
+        data: { records, cursor: undefined },
+      }));
+    const deletedRkeys = () =>
+      mockAgent.com.atproto.repo.deleteRecord.mock.calls.map(
+        ([args]: [{ rkey: string }]) => args.rkey
+      );
 
     beforeEach(() => {
       store = new MemoryInboxStore();
       marker = new MemoryDrainMarker();
       service = new MessageService(mockDb, mockResolver, mockLogger, store, marker);
-      mockAgent.com.atproto.repo.listRecords.mockClear();
-      mockAgent.com.atproto.repo.createRecord.mockClear();
     });
 
-    test("syncMessages leaves the PDS alone for a drained user", async () => {
-      store.seed("did:foo", question);
+    test("moveLegacyRecordsToInbox imports a record the inbox lacks and deletes it", async () => {
+      onPds(legacy("a"));
+
+      const result = await service.moveLegacyRecordsToInbox("did:foo", mockAgent);
+
+      assert.deepStrictEqual(result, { imported: 1, deleted: 1, errors: [] });
+      assert.deepStrictEqual(store.tids("did:foo"), ["a"]);
+      assert.deepStrictEqual(deletedRkeys(), ["a"]);
+    });
+
+    test("moveLegacyRecordsToInbox deletes a record the inbox already holds", async () => {
+      store.seed("did:foo", { tid: "a", message: "hi", createdAt: "now" });
+      onPds(legacy("a"));
+
+      const result = await service.moveLegacyRecordsToInbox("did:foo", mockAgent);
+
+      assert.deepStrictEqual(result, { imported: 0, deleted: 1, errors: [] });
+      assert.strictEqual(store.putCalls.length, 0);
+      assert.deepStrictEqual(deletedRkeys(), ["a"]);
+    });
+
+    test("moveLegacyRecordsToInbox keeps a record whose import failed", async () => {
+      store.putIgnoringDuplicates = async () => {
+        throw new Error("write failed");
+      };
+      onPds(legacy("a"));
+
+      const result = await service.moveLegacyRecordsToInbox("did:foo", mockAgent);
+
+      assert.deepStrictEqual(result, {
+        imported: 0,
+        deleted: 0,
+        errors: [{ rkey: "a", error: "write failed" }],
+      });
+      assert.deepStrictEqual(deletedRkeys(), []);
+    });
+
+    test("moveLegacyRecordsToInbox keeps a record that fails validation", async () => {
+      onPds(legacy("bad", { message: 42 }), legacy("good"));
+
+      const result = await service.moveLegacyRecordsToInbox("did:foo", mockAgent);
+
+      assert.deepStrictEqual(result, { imported: 1, deleted: 1, errors: [] });
+      assert.deepStrictEqual(deletedRkeys(), ["good"]);
+    });
+
+    test("moveLegacyRecordsToInbox reports a failed delete and carries on", async () => {
+      onPds(legacy("a"), legacy("b"));
+      mockAgent.com.atproto.repo.deleteRecord.mockImplementationOnce(async () => {
+        throw new Error("delete failed");
+      });
+
+      const result = await service.moveLegacyRecordsToInbox("did:foo", mockAgent);
+
+      assert.deepStrictEqual(result, {
+        imported: 2,
+        deleted: 1,
+        errors: [{ rkey: "a", error: "delete failed" }],
+      });
+      assert.deepStrictEqual(deletedRkeys(), ["a", "b"]);
+    });
+
+    test("moveLegacyRecordsToInbox files a record naming another recipient under the syncing user", async () => {
+      onPds(legacy("a", { recipient: "did:plc:victim" }));
+
+      await service.moveLegacyRecordsToInbox("did:foo", mockAgent);
+
+      assert.deepStrictEqual(store.tids("did:foo"), ["a"]);
+      assert.deepStrictEqual(store.tids("did:plc:victim"), []);
+    });
+
+    test("moveLegacyRecordsToInbox leaves the PDS alone for a drained user", async () => {
       marker.drained.add("did:foo");
 
-      const result = await service.syncMessages("did:foo", mockAgent);
+      const result = await service.moveLegacyRecordsToInbox("did:foo", mockAgent);
 
-      assert.strictEqual(result.syncedCount, 0);
+      assert.deepStrictEqual(result, { imported: 0, deleted: 0, errors: [] });
       assert.strictEqual(mockAgent.com.atproto.repo.listRecords.mock.calls.length, 0);
-      assert.strictEqual(mockAgent.com.atproto.repo.createRecord.mock.calls.length, 0);
     });
 
-    test("syncMessages still syncs a user who is not drained", async () => {
-      store.seed("did:foo", question);
+    test("moveLegacyRecordsToInbox never writes to the PDS", async () => {
+      store.seed("did:foo", { tid: "table-only", message: "hi", createdAt: "now" });
+      onPds();
 
-      const result = await service.syncMessages("did:foo", mockAgent);
+      await service.moveLegacyRecordsToInbox("did:foo", mockAgent);
 
-      assert.strictEqual(result.syncedCount, 1);
-      assert.strictEqual(mockAgent.com.atproto.repo.createRecord.mock.calls.length, 1);
+      assert.strictEqual(mockAgent.com.atproto.repo.createRecord.mock.calls.length, 0);
     });
   });
 

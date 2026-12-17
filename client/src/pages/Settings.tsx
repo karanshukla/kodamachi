@@ -17,7 +17,6 @@ import { ConfirmationModal } from "../components/ConfirmationModal";
 import { PushNotificationsCard } from "../components/PushNotificationsCard";
 import { AccountOverview, type Stat } from "../components/settings/AccountOverview";
 import { SettingsCard } from "../components/SettingsCard";
-import { SettingsToggle } from "../components/SettingsToggle";
 import { APP_DOMAIN, APP_NAME } from "../lib/brand";
 import { FEED_RKEY } from "../lib/contracts";
 import { useLocale, useTranslations } from "../lib/i18n";
@@ -69,28 +68,10 @@ export default function Settings() {
     </Alert>
   );
 
-  const pdsSyncControl = settingsLoading ? (
-    <Skeleton height={22} width={38} radius="xl" />
-  ) : settingsError ? null : (
-    <SettingsToggle
-      label={messages.settingsPage.pdsSync}
-      checked={Boolean(userSettings?.pdsSyncEnabled)}
-      saving={updateSettings.isSaving("pdsSyncEnabled")}
-      onChange={(checked) => {
-        updateSettings.save({ pdsSyncEnabled: checked });
-      }}
-    />
-  );
-
   const stats: Stat[] = [
     {
       value: userStats?.messageCount != null ? formatNumber(userStats.messageCount) : "—",
       label: messages.settingsPage.messagesInInbox,
-      size: "large",
-    },
-    {
-      value: pdsInfo?.recordCount != null ? formatNumber(pdsInfo.recordCount) : "—",
-      label: messages.settingsPage.answersOnPds,
       size: "large",
     },
     {
@@ -123,16 +104,6 @@ export default function Settings() {
       <Grid style={{ gap: "var(--mantine-spacing-md)" }}>
         <Grid.Col span={12}>
           <AccountOverview loading={statsLoading || pdsLoading} stats={stats} />
-        </Grid.Col>
-
-        <Grid.Col span={CARD_SPAN} style={{ display: "flex" }}>
-          <SettingsCard
-            title={messages.settingsPage.pdsSync}
-            description={messages.settingsPage.pdsSyncDescription(APP_NAME)}
-            control={pdsSyncControl}
-          >
-            {settingsError ? settingsLoadError : null}
-          </SettingsCard>
         </Grid.Col>
 
         <Grid.Col span={CARD_SPAN} style={{ display: "flex" }}>

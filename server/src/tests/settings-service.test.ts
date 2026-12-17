@@ -83,7 +83,6 @@ describe("SettingsService", () => {
     it("should fetch user settings successfully", async () => {
       const mockUserSettings: UserSettings = {
         did: "user123",
-        pdsSyncEnabled: 1,
         imageTheme: "default",
         inboxEnabled: 1,
         profanityFilterEnabled: 0,
@@ -129,7 +128,6 @@ describe("SettingsService", () => {
       const afterDate = new Date().toISOString();
 
       assert.strictEqual(result.did, "user123");
-      assert.strictEqual(result.pdsSyncEnabled, 1);
       assert.strictEqual(result.inboxEnabled, 1);
       assert.strictEqual(result.customPrompt, null);
       assert.strictEqual(result.profileCardTheme, null);
@@ -141,7 +139,6 @@ describe("SettingsService", () => {
       assert.strictEqual(mockDb.insertInto.mock.calls.length, 1);
       assert.deepStrictEqual(mockDb.insertInto.mock.calls[0], ["user_settings"]);
       assert.strictEqual(lastValuesArg.did, "user123");
-      assert.strictEqual(lastValuesArg.pdsSyncEnabled, 1);
       assert.strictEqual(lastValuesArg.openProfilesInApp, 1);
       assert.strictEqual(lastValuesArg.inboxEnabled, 1);
       assert.strictEqual(lastValuesArg.customPrompt, null);
@@ -170,7 +167,6 @@ describe("SettingsService", () => {
       executeTakeFirstQueue.push(undefined);
       executeTakeFirstQueue.push({
         did: "user123",
-        pdsSyncEnabled: 1,
         imageTheme: "default",
         inboxEnabled: 1,
         profanityFilterEnabled: 0,
@@ -186,13 +182,11 @@ describe("SettingsService", () => {
       (mockInsertBuilder.execute as any) = async () => ({});
 
       const result = await settingsService.updateSettings("user123", {
-        pdsSyncEnabled: true,
         imageTheme: "default",
       });
 
       assert.deepStrictEqual(result, {
         did: "user123",
-        pdsSyncEnabled: 1,
         imageTheme: "default",
         inboxEnabled: 1,
         profanityFilterEnabled: 0,
@@ -208,7 +202,6 @@ describe("SettingsService", () => {
       assert.strictEqual(mockDb.selectFrom.mock.calls.length, 2);
       assert.strictEqual(mockDb.insertInto.mock.calls.length, 1);
       assert.strictEqual(mockDb.updateTable.mock.calls.length, 0);
-      assert.strictEqual(lastValuesArg.pdsSyncEnabled, 1);
       assert.strictEqual(lastValuesArg.imageTheme, "default");
       assert.strictEqual(lastValuesArg.inboxEnabled, 1);
       assert.strictEqual(lastValuesArg.customPrompt, null);
@@ -218,7 +211,6 @@ describe("SettingsService", () => {
       executeTakeFirstQueue.push(undefined);
       executeTakeFirstQueue.push({
         did: "user456",
-        pdsSyncEnabled: 0,
         imageTheme: "default",
         inboxEnabled: 0,
         profanityFilterEnabled: 1,
@@ -237,8 +229,6 @@ describe("SettingsService", () => {
         inboxEnabled: false,
         profanityFilterEnabled: true,
       });
-
-      assert.strictEqual(lastValuesArg.pdsSyncEnabled, 0);
       assert.strictEqual(lastValuesArg.imageTheme, "default");
       assert.strictEqual(lastValuesArg.inboxEnabled, 0);
       assert.strictEqual(lastValuesArg.profanityFilterEnabled, 1);
@@ -247,7 +237,6 @@ describe("SettingsService", () => {
     it("stores the profile-link switch as 0/1, never as a raw boolean", async () => {
       const row = {
         did: "user123",
-        pdsSyncEnabled: 1,
         imageTheme: "default",
         inboxEnabled: 1,
         profanityFilterEnabled: 0,
@@ -272,7 +261,6 @@ describe("SettingsService", () => {
     it("should update only the provided fields on an existing row (partial update)", async () => {
       executeTakeFirstQueue.push({
         did: "user123",
-        pdsSyncEnabled: 1,
         imageTheme: "default",
         inboxEnabled: 1,
         profanityFilterEnabled: 0,
@@ -287,7 +275,6 @@ describe("SettingsService", () => {
       });
       executeTakeFirstQueue.push({
         did: "user123",
-        pdsSyncEnabled: 1,
         imageTheme: "default",
         inboxEnabled: 1,
         profanityFilterEnabled: 0,
@@ -315,7 +302,6 @@ describe("SettingsService", () => {
     it("should persist each individual /customise field when provided", async () => {
       const baseRow = {
         did: "user123",
-        pdsSyncEnabled: 1,
         imageTheme: "default",
         inboxEnabled: 1,
         profanityFilterEnabled: 0,
@@ -337,12 +323,10 @@ describe("SettingsService", () => {
         profileCardTheme: "ember",
         touchpointLocale: "es",
         imageTheme: "twitter",
-        pdsSyncEnabled: false,
         profanityFilterEnabled: true,
       });
 
       assert.deepStrictEqual(lastSetArg, {
-        pdsSyncEnabled: 0,
         imageTheme: "twitter",
         profanityFilterEnabled: 1,
         customPrompt: "Ask me anything",
@@ -354,7 +338,6 @@ describe("SettingsService", () => {
     it("should persist uiLocale independently of touchpointLocale", async () => {
       const baseRow = {
         did: "user123",
-        pdsSyncEnabled: 1,
         imageTheme: "default",
         inboxEnabled: 1,
         profanityFilterEnabled: 0,
@@ -379,10 +362,9 @@ describe("SettingsService", () => {
       assert.strictEqual(result!.touchpointLocale, null);
     });
 
-    it("should coerce truthy pdsSyncEnabled/inboxEnabled and falsy profanityFilterEnabled on update", async () => {
+    it("should coerce truthy inboxEnabled and falsy profanityFilterEnabled on update", async () => {
       const baseRow = {
         did: "user123",
-        pdsSyncEnabled: 1,
         imageTheme: "default",
         inboxEnabled: 1,
         profanityFilterEnabled: 0,
@@ -400,13 +382,11 @@ describe("SettingsService", () => {
       (mockUpdateBuilder.execute as any) = async () => ({});
 
       await settingsService.updateSettings("user123", {
-        pdsSyncEnabled: true,
         inboxEnabled: true,
         profanityFilterEnabled: false,
       });
 
       assert.deepStrictEqual(lastSetArg, {
-        pdsSyncEnabled: 1,
         inboxEnabled: 1,
         profanityFilterEnabled: 0,
       });
@@ -415,7 +395,6 @@ describe("SettingsService", () => {
     it("should persist a null customPrompt to unset it", async () => {
       const baseRow = {
         did: "user123",
-        pdsSyncEnabled: 1,
         imageTheme: "default",
         inboxEnabled: 1,
         profanityFilterEnabled: 0,
@@ -444,7 +423,7 @@ describe("SettingsService", () => {
       };
 
       await assert.rejects(
-        async () => await settingsService.updateSettings("user123", { pdsSyncEnabled: true }),
+        async () => await settingsService.updateSettings("user123", { inboxEnabled: true }),
         { message: "Failed to update user settings" }
       );
 
@@ -454,188 +433,43 @@ describe("SettingsService", () => {
   });
 
   describe("getPdsInfo", () => {
-    function makeAgent(records: any[], cursor?: string, successOverride: boolean = true) {
-      return {
-        com: {
-          atproto: {
-            repo: {
-              listRecords: mock(async () => ({
-                success: successOverride,
-                data: { records, cursor },
-              })),
-            },
-          },
-        },
-      };
-    }
+    const resolverReturning = (data: unknown) => ({
+      did: { resolveAtprotoData: mock(async () => data) },
+    });
 
-    function makeIdResolver(pds: string | null, throws?: boolean) {
-      return {
+    it("returns the PDS URL from the DID document", async () => {
+      const result = await settingsService.getPdsInfo(
+        "user123",
+        resolverReturning({ pds: "https://pds.example.com" }) as any
+      );
+
+      assert.deepStrictEqual(result, { pdsUrl: "https://pds.example.com" });
+    });
+
+    it("returns a null PDS URL when the DID document has none", async () => {
+      assert.deepStrictEqual(
+        await settingsService.getPdsInfo("user123", resolverReturning({ pds: null }) as any),
+        { pdsUrl: null }
+      );
+      assert.deepStrictEqual(
+        await settingsService.getPdsInfo("user123", resolverReturning(null) as any),
+        { pdsUrl: null }
+      );
+    });
+
+    it("returns a null PDS URL and warns when resolving throws", async () => {
+      const idResolver = {
         did: {
           resolveAtprotoData: mock(async () => {
-            if (throws) throw new Error("resolve failed");
-            return { pds };
+            throw new Error("resolve failed");
           }),
         },
       };
-    }
 
-    it("should return pdsUrl and recordCount when resolved successfully", async () => {
-      const agent = makeAgent([{ cid: "c1" }, { cid: "c2" }]);
-      const idResolver = makeIdResolver("https://pds.example.com");
+      const result = await settingsService.getPdsInfo("user123", idResolver as any);
 
-      const result = await settingsService.getPdsInfo("user123", agent as any, idResolver as any);
-
-      assert.strictEqual(result.pdsUrl, "https://pds.example.com");
-      assert.strictEqual(result.recordCount, 2);
-    });
-
-    it("should return pdsUrl null when idResolver throws", async () => {
-      const agent = makeAgent([]);
-      const idResolver = makeIdResolver(null, true);
-
-      const result = await settingsService.getPdsInfo("user123", agent as any, idResolver as any);
-
-      assert.strictEqual(result.pdsUrl, null);
-      assert.strictEqual(result.recordCount, 0);
-    });
-
-    it("should return pdsUrl null when atprotoData has null pds", async () => {
-      const agent = makeAgent([]);
-      const idResolver = {
-        did: {
-          resolveAtprotoData: mock(async () => ({ pds: null })),
-        },
-      };
-
-      const result = await settingsService.getPdsInfo("user123", agent as any, idResolver as any);
-
-      assert.strictEqual(result.pdsUrl, null);
-      assert.strictEqual(result.recordCount, 0);
-    });
-
-    it("should return pdsUrl null when atprotoData has undefined pds", async () => {
-      const agent = makeAgent([]);
-      const idResolver = {
-        did: {
-          resolveAtprotoData: mock(async () => ({})),
-        },
-      };
-
-      const result = await settingsService.getPdsInfo("user123", agent as any, idResolver as any);
-
-      assert.strictEqual(result.pdsUrl, null);
-      assert.strictEqual(result.recordCount, 0);
-    });
-
-    it("should return recordCount 0 when listRecords returns success: false", async () => {
-      const agent = makeAgent([], undefined, false);
-      const idResolver = makeIdResolver("https://pds.example.com");
-
-      const result = await settingsService.getPdsInfo("user123", agent as any, idResolver as any);
-
-      assert.strictEqual(result.pdsUrl, "https://pds.example.com");
-      assert.strictEqual(result.recordCount, 0);
-    });
-
-    it("should handle recordCount 0 when listRecords throws", async () => {
-      const agent = {
-        com: {
-          atproto: {
-            repo: {
-              listRecords: mock(async () => {
-                throw new Error("list failed");
-              }),
-            },
-          },
-        },
-      };
-      const idResolver = makeIdResolver("https://pds.example.com");
-
-      const result = await settingsService.getPdsInfo("user123", agent as any, idResolver as any);
-
-      assert.strictEqual(result.pdsUrl, "https://pds.example.com");
-      assert.strictEqual(result.recordCount, 0);
-    });
-
-    it("should paginate through multiple pages of records", async () => {
-      let callCount = 0;
-      const agent = {
-        com: {
-          atproto: {
-            repo: {
-              listRecords: mock(async () => {
-                callCount++;
-                if (callCount === 1) {
-                  return {
-                    success: true,
-                    data: { records: [{ cid: "c1" }, { cid: "c2" }], cursor: "page2" },
-                  };
-                }
-                return {
-                  success: true,
-                  data: { records: [{ cid: "c3" }], cursor: undefined },
-                };
-              }),
-            },
-          },
-        },
-      };
-      const idResolver = makeIdResolver("https://pds.example.com");
-
-      const result = await settingsService.getPdsInfo("user123", agent as any, idResolver as any);
-
-      assert.strictEqual(result.recordCount, 3);
-      assert.strictEqual(callCount, 2);
-    });
-
-    it("should return null pdsUrl when idResolver returns null pds (non-throwing)", async () => {
-      const agent = makeAgent([]);
-      const idResolver = makeIdResolver(null, false);
-
-      const result = await settingsService.getPdsInfo("user123", agent as any, idResolver as any);
-
-      assert.strictEqual(result.pdsUrl, null);
-      assert.strictEqual(result.recordCount, 0);
-    });
-
-    it("should return null pdsUrl when resolveAtprotoData returns null (optional chain short-circuits)", async () => {
-      const agent = makeAgent([]);
-      const idResolver = {
-        did: {
-          resolveAtprotoData: mock(async () => null),
-        },
-      };
-
-      const result = await settingsService.getPdsInfo("user123", agent as any, idResolver as any);
-
-      assert.strictEqual(result.pdsUrl, null);
-      assert.strictEqual(result.recordCount, 0);
-    });
-
-    it("should stop fetching after 10 pages (max page limit)", async () => {
-      let callCount = 0;
-      const agent = {
-        com: {
-          atproto: {
-            repo: {
-              listRecords: mock(async () => {
-                callCount++;
-                return {
-                  success: true,
-                  data: { records: [{ cid: `c${callCount}` }], cursor: `page${callCount + 1}` },
-                };
-              }),
-            },
-          },
-        },
-      };
-      const idResolver = makeIdResolver("https://pds.example.com");
-
-      const result = await settingsService.getPdsInfo("user123", agent as any, idResolver as any);
-
-      assert.strictEqual(callCount, 10);
-      assert.strictEqual(result.recordCount, 10);
+      assert.deepStrictEqual(result, { pdsUrl: null });
+      assert.strictEqual(mockLogger.warn.mock.calls.length, 1);
     });
   });
 

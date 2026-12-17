@@ -294,25 +294,25 @@ export function createMessageHono(ctx: AppContext, deps: MessageDeps = {}): Hono
 
   /**
    * A user whose PDS cannot host their space yet (not upgraded, or provisioning
-   * failed) keeps PDS sync rather than losing it.
+   * failed) stays on the table.
    * @see [message-controller.test.ts](../tests/message-controller.test.ts) —
-   * "falls back to PDS sync when the inbox space sign-in fails".
+   * "moves legacy records into the table when the inbox space sign-in fails".
    */
   const signInToInboxSpace = async (did: string) => {
     try {
       return await ctx.spaces?.signIn(did);
     } catch (err) {
-      ctx.logger.warn({ err, did }, "Inbox space sign-in failed, falling back to PDS sync");
+      ctx.logger.warn({ err, did }, "Inbox space sign-in failed, staying on the table");
       return undefined;
     }
   };
 
   /**
-   * Spaces replace PDS sync, so the space comes first whatever the PDS sync
-   * setting says; the setting only governs the legacy fallback.
+   * Drains into the inbox space when the user has one; otherwise moves their
+   * legacy PDS records into the table.
    * @see [message-controller.test.ts](../tests/message-controller.test.ts) —
-   * "drains into the inbox space even with PDS sync off" and "returns 200 with
-   * disabled message when pdsSyncEnabled is false".
+   * "drains into the inbox space" and "moves legacy records into the table for a
+   * user without an inbox space".
    */
   app.post("/messages/sync", async (c) => {
     const did = sessionDid(c);
@@ -322,18 +322,9 @@ export function createMessageHono(ctx: AppContext, deps: MessageDeps = {}): Hono
       return c.json({
         success: true,
         syncedCount: drained.backfilled + drained.drained + drained.dequeued,
-        importedCount: 0,
         errorCount: drained.deleteErrors.length,
         errors: drained.deleteErrors.map(({ rkey, error }) => ({ tid: rkey, error })),
       });
-    }
-    const userSettings = await ctx.db
-      .selectFrom("user_settings")
-      .selectAll()
-      .where("did", "=", did)
-      .executeTakeFirst();
-    if (!userSettings?.pdsSyncEnabled) {
-      return c.json({ success: true, message: "PDS sync is disabled" });
     }
     const agent = await initializeAgentFromHonoSession(c, ctx);
     if (!agent) {
@@ -343,13 +334,17 @@ export function createMessageHono(ctx: AppContext, deps: MessageDeps = {}): Hono
       );
     }
     try {
-      const syncResult = await messageService.syncMessages(did, agent);
-      return c.json(syncResult);
+      const moved = await messageService.moveLegacyRecordsToInbox(did, agent);
+      return c.json({
+        success: true,
+        syncedCount: moved.imported,
+        errorCount: moved.errors.length,
+        errors: moved.errors.map(({ rkey, error }) => ({ tid: rkey, error })),
+      });
     } catch (err: unknown) {
-      ctx.logger.error({ err, did }, "Failed to sync messages to PDS");
       return c.json(
         {
-          ...errorBody("PDS_SYNC_FAILED", "Failed to sync messages to PDS"),
+          ...errorBody("PDS_SYNC_FAILED", "Failed to move legacy PDS records"),
           details: errorMessage(err),
         },
         500

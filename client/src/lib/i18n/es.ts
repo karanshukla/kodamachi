@@ -366,9 +366,7 @@ export const es = {
     heading: "Configuración",
     accountOverview: "Resumen de la cuenta",
     updateFailedTitle: "Error al actualizar",
-    pdsSync: "Sincronización con el PDS (obsoleta)",
     messagesInInbox: "Mensajes en la bandeja",
-    answersOnPds: "Respuestas en el PDS",
     activeSince: "Activo desde",
     pdsLabel: "PDS",
     defaultClient: "Cliente preferido",
@@ -382,8 +380,6 @@ export const es = {
     deleteAccountTitle: "Eliminar cuenta",
     deleteAccountMessage:
       "¿Seguro que quieres eliminar tu cuenta y todos tus datos? Esta acción no se puede deshacer.",
-    pdsSyncDescription: (appName: string) =>
-      `La sincronización con el PDS es una función obsoleta y se eliminará. ${appName} ahora guarda tus mensajes anónimos automáticamente en un espacio privado de tu cuenta de Bluesky, que es más privado y se adapta mejor al protocolo. Mientras exista, la sincronización guarda una copia de cada mensaje en tu PDS de Bluesky (servidor de datos personal), donde los registros son públicos. Desactiva esto para mantenerlos solo en los servidores de ${appName}. Publicar en Bluesky no se ve afectado.`,
     feedTitle: (appName: string) => `Feed de ${appName}`,
     feedDescription: (appName: string) =>
       `Explora preguntas y respuestas anónimas publicadas por todo el mundo en ${appName}. Este feed puede contener contenido para adultos. Míralo bajo tu propia responsabilidad.`,
@@ -424,7 +420,6 @@ export const es = {
       SETTINGS_FETCH_FAILED: "No pudimos cargar tu configuración. Inténtalo de nuevo.",
       SETTINGS_UPDATE_FAILED: "No pudimos guardar tu configuración. Inténtalo de nuevo.",
       STATS_FETCH_FAILED: "No pudimos cargar tus estadísticas. Inténtalo de nuevo.",
-      PDS_INFO_FETCH_FAILED: "No pudimos cargar la información de tu PDS. Inténtalo de nuevo.",
       PUSH_NOT_CONFIGURED: "Las notificaciones push no están disponibles en este servidor.",
       PUSH_SUBSCRIBE_FAILED: "No pudimos activar las notificaciones push. Inténtalo de nuevo.",
       PUSH_UNSUBSCRIBE_FAILED: "No pudimos desactivar las notificaciones push. Inténtalo de nuevo.",
@@ -468,7 +463,7 @@ export const es = {
     inbox: {
       heading: "Tu bandeja de entrada",
       body: (appName: string) =>
-        `Las preguntas se quedan en la base de datos de ${appName} hasta que las borras. También se guardan en un espacio privado de tu cuenta de Bluesky. La sincronización PDS es una opción obsoleta y se eliminará. Si el servidor de tu cuenta todavía no puede alojar un espacio, puede copiar cada pregunta a tu cuenta de Bluesky en su lugar, donde los registros son públicos.`,
+        `Las preguntas se quedan en la base de datos de ${appName} hasta que las borras. Si el servidor de tu cuenta admite espacios, también se guardan en un espacio privado de tu cuenta de Bluesky.`,
     },
     notifications: {
       heading: "Notificaciones",
