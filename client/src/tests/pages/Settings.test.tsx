@@ -191,6 +191,15 @@ describe("Settings page", () => {
     expect(dashes.length).toBeGreaterThanOrEqual(3);
   });
 
+  it("shows PDS sync as removed: switched off and disabled", () => {
+    setupLoadedPage({ pdsSyncEnabled: 1 });
+    renderWithProviders(<Settings />);
+
+    const sync = screen.getByRole("switch", { name: en.settingsPage.pdsSync });
+    expect(sync).not.toBeChecked();
+    expect(sync).toBeDisabled();
+  });
+
   it("onSuccess callback for updateSettings is a no-op and does not throw", () => {
     let capturedOnSuccess: (() => void) | undefined;
     mockUseUpdateUserSettings.mockImplementation((options: any) => {

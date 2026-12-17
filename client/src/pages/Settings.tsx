@@ -1,4 +1,4 @@
-import { Alert, Button, Grid, Select, Skeleton, Title } from "@mantine/core";
+import { Alert, Button, Grid, Select, Skeleton, Switch, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconExternalLink, IconTrash } from "@tabler/icons-react";
 import { useState } from "react";
@@ -104,6 +104,22 @@ export default function Settings() {
       <Grid style={{ gap: "var(--mantine-spacing-md)" }}>
         <Grid.Col span={12}>
           <AccountOverview loading={statsLoading || pdsLoading} stats={stats} />
+        </Grid.Col>
+
+        <Grid.Col span={CARD_SPAN} style={{ display: "flex" }}>
+          <SettingsCard
+            title={messages.settingsPage.pdsSync}
+            description={messages.settingsPage.pdsSyncDescription(APP_NAME)}
+            control={
+              <Switch
+                aria-label={messages.settingsPage.pdsSync}
+                checked={false}
+                readOnly
+                disabled
+                size="md"
+              />
+            }
+          />
         </Grid.Col>
 
         <Grid.Col span={CARD_SPAN} style={{ display: "flex" }}>

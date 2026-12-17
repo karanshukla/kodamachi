@@ -365,6 +365,7 @@ export const pt = {
     heading: "Configurações",
     accountOverview: "Visão geral da conta",
     updateFailedTitle: "Falha na atualização",
+    pdsSync: "Sincronização com o PDS (removida)",
     messagesInInbox: "Mensagens na caixa de entrada",
     activeSince: "Ativo desde",
     pdsLabel: "PDS",
@@ -379,6 +380,8 @@ export const pt = {
     deleteAccountTitle: "Excluir conta",
     deleteAccountMessage:
       "Tem certeza de que deseja excluir sua conta e todos os dados? Isso não pode ser desfeito.",
+    pdsSyncDescription: (appName: string) =>
+      `A sincronização com o PDS foi removida: as cópias que ela salvava no seu PDS do Bluesky eram públicas. O ${appName} agora guarda suas mensagens em um espaço privado da sua conta Bluesky, ou no próprio banco de dados se o servidor da sua conta ainda não puder hospedar um. As cópias que restarem no seu PDS serão apagadas na próxima vez que você abrir o ${appName}.`,
     feedTitle: (appName: string) => `Feed do ${appName}`,
     feedDescription: (appName: string) =>
       `Explore perguntas e respostas anônimas publicadas por todos no ${appName} ao redor do mundo. Este feed pode conter conteúdo destinado a adultos. Veja por sua conta e risco.`,

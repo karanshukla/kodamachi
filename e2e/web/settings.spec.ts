@@ -33,3 +33,10 @@ test("feed card links to the kodamachi feed on Bluesky", async ({ page }) => {
   );
   await expect(link).toHaveAttribute("target", "_blank");
 });
+
+test("PDS sync shows as removed: switched off and disabled", async ({ page }) => {
+  const sync = page.getByRole("switch", { name: en.settingsPage.pdsSync });
+  await expect(sync).toBeVisible({ timeout: 10_000 });
+  await expect(sync).not.toBeChecked();
+  await expect(sync).toBeDisabled();
+});

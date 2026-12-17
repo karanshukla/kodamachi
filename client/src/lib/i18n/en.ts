@@ -352,6 +352,7 @@ export const en = {
     heading: "Settings",
     accountOverview: "Account overview",
     updateFailedTitle: "Update failed",
+    pdsSync: "PDS sync (removed)",
     messagesInInbox: "Messages in inbox",
     activeSince: "Active since",
     pdsLabel: "PDS",
@@ -366,6 +367,8 @@ export const en = {
     deleteAccountTitle: "Delete account",
     deleteAccountMessage:
       "Are you sure you want to delete your account and all data? This cannot be undone.",
+    pdsSyncDescription: (appName: string) =>
+      `PDS sync has been removed: the copies it saved to your Bluesky PDS were public. ${appName} now keeps your messages in a private space on your Bluesky account, or in its own database if your account server can't host one yet. Copies left on your PDS are deleted the next time you open ${appName}.`,
     feedTitle: (appName: string) => `${appName} feed`,
     feedDescription: (appName: string) =>
       `Browse anonymous questions and answers posted by everyone on ${appName} worldwide. This feed may contain content intended for adults. View at your own discretion.`,

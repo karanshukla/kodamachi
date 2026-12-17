@@ -206,6 +206,7 @@ export interface SettingsPageMessages {
   heading: string;
   accountOverview: string;
   updateFailedTitle: string;
+  pdsSync: string;
   messagesInInbox: string;
   activeSince: string;
   pdsLabel: string;
@@ -218,6 +219,7 @@ export interface SettingsPageMessages {
   deleteMyData: string;
   deleteAccountTitle: string;
   deleteAccountMessage: string;
+  pdsSyncDescription: (appName: string) => string;
   feedTitle: (appName: string) => string;
   feedDescription: (appName: string) => string;
   dailyNotificationsDescription: (appName: string) => string;

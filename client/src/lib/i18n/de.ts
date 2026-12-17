@@ -368,6 +368,7 @@ export const de = {
     heading: "Einstellungen",
     accountOverview: "Kontoübersicht",
     updateFailedTitle: "Aktualisierung fehlgeschlagen",
+    pdsSync: "PDS-Synchronisierung (entfernt)",
     messagesInInbox: "Nachrichten im Posteingang",
     activeSince: "Aktiv seit",
     pdsLabel: "PDS",
@@ -382,6 +383,8 @@ export const de = {
     deleteAccountTitle: "Konto löschen",
     deleteAccountMessage:
       "Möchtest du dein Konto und alle Daten wirklich löschen? Dies kann nicht rückgängig gemacht werden.",
+    pdsSyncDescription: (appName: string) =>
+      `Die PDS-Synchronisierung wurde entfernt: Die Kopien, die sie in deinem Bluesky-PDS gespeichert hat, waren öffentlich. ${appName} speichert deine Nachrichten jetzt in einem privaten Space in deinem Bluesky-Konto oder in seiner eigenen Datenbank, falls dein Kontoserver noch keinen Space bereitstellen kann. Kopien, die noch in deinem PDS liegen, werden gelöscht, wenn du ${appName} das nächste Mal öffnest.`,
     feedTitle: (appName: string) => `${appName}-Feed`,
     feedDescription: (appName: string) =>
       `Entdecke anonyme Fragen und Antworten, die von allen auf ${appName} weltweit veröffentlicht wurden. Dieser Feed kann Inhalte für Erwachsene enthalten. Nutzung auf eigenes Risiko.`,
