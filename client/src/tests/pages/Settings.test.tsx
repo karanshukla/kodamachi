@@ -76,7 +76,7 @@ function setupLoggedIn() {
 function setupLoadedPage(settings: Record<string, unknown> = {}) {
   setupLoggedIn();
   mockUseUserSettings.mockReturnValue({
-    data: { pdsSyncEnabled: 1, imageTheme: "default", defaultClient: null, ...settings },
+    data: { imageTheme: "default", defaultClient: null, ...settings },
     isLoading: false,
     error: null,
     refetch: vi.fn(),
@@ -86,7 +86,7 @@ function setupLoadedPage(settings: Record<string, unknown> = {}) {
     isLoading: false,
   } as any);
   mockUsePdsInfo.mockReturnValue({
-    data: { recordCount: 0, pdsUrl: null },
+    data: { pdsUrl: null },
     isLoading: false,
   } as any);
 }
@@ -145,10 +145,10 @@ describe("Settings page", () => {
     expect(screen.queryByText(en.settingsPage.messagesInInbox)).toBeNull();
   });
 
-  it("renders all four account overview stats when data is loaded", () => {
+  it("renders all three account overview stats when data is loaded", () => {
     setupLoggedIn();
     mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: 1, imageTheme: "default" },
+      data: { imageTheme: "default" },
       isLoading: false,
       error: null,
       refetch: vi.fn(),
@@ -158,15 +158,13 @@ describe("Settings page", () => {
       isLoading: false,
     } as any);
     mockUsePdsInfo.mockReturnValue({
-      data: { recordCount: 42, pdsUrl: "https://bsky.social" },
+      data: { pdsUrl: "https://bsky.social" },
       isLoading: false,
     } as any);
     renderWithProviders(<Settings />);
 
     expect(screen.getByText("7")).toBeInTheDocument();
     expect(screen.getByText(en.settingsPage.messagesInInbox)).toBeInTheDocument();
-    expect(screen.getByText("42")).toBeInTheDocument();
-    expect(screen.getByText(en.settingsPage.answersOnPds)).toBeInTheDocument();
     expect(screen.getByText(en.settingsPage.activeSince)).toBeInTheDocument();
     expect(screen.getByText("bsky.social")).toBeInTheDocument();
     expect(screen.getByText(en.settingsPage.pdsLabel)).toBeInTheDocument();
@@ -190,44 +188,16 @@ describe("Settings page", () => {
     } as any);
     renderWithProviders(<Settings />);
     const dashes = screen.getAllByText("—");
-    expect(dashes.length).toBeGreaterThanOrEqual(4);
+    expect(dashes.length).toBeGreaterThanOrEqual(3);
   });
 
-  it("saves only pdsSyncEnabled when the PDS sync switch is toggled", async () => {
-    const save = mockMutation();
-    setupLoggedIn();
-    mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: 1, imageTheme: "default" },
-      isLoading: false,
-      error: null,
-      refetch: vi.fn(),
-    } as any);
-    mockUseUserStats.mockReturnValue({
-      data: { messageCount: 0, memberSince: null },
-      isLoading: false,
-    } as any);
-    mockUsePdsInfo.mockReturnValue({
-      data: { recordCount: 0, pdsUrl: null },
-      isLoading: false,
-    } as any);
+  it("shows PDS sync as removed: switched off and disabled", () => {
+    setupLoadedPage({ pdsSyncEnabled: 1 });
     renderWithProviders(<Settings />);
 
-    fireEvent.click(screen.getByRole("switch", { name: en.settingsPage.pdsSync }));
-
-    await waitFor(() => {
-      expect(save).toHaveBeenCalledWith({ pdsSyncEnabled: false });
-    });
-  });
-
-  it("leaves the client picker usable while the PDS sync save is in flight", () => {
-    mockMutation("pdsSyncEnabled");
-    setupLoadedPage();
-    renderWithProviders(<Settings />);
-
-    expect(screen.getByRole("switch", { name: en.settingsPage.pdsSync })).toBeDisabled();
-    expect(
-      screen.getByRole("combobox", { name: en.settingsPage.defaultClient })
-    ).not.toBeDisabled();
+    const sync = screen.getByRole("switch", { name: en.settingsPage.pdsSync });
+    expect(sync).not.toBeChecked();
+    expect(sync).toBeDisabled();
   });
 
   it("onSuccess callback for updateSettings is a no-op and does not throw", () => {
@@ -238,7 +208,7 @@ describe("Settings page", () => {
     });
     setupLoggedIn();
     mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: 1, imageTheme: "default" },
+      data: { imageTheme: "default" },
       isLoading: false,
       error: null,
       refetch: vi.fn(),
@@ -248,7 +218,7 @@ describe("Settings page", () => {
       isLoading: false,
     } as any);
     mockUsePdsInfo.mockReturnValue({
-      data: { recordCount: 0, pdsUrl: null },
+      data: { pdsUrl: null },
       isLoading: false,
     } as any);
     renderWithProviders(<Settings />);
@@ -266,7 +236,7 @@ describe("Settings page", () => {
     });
     setupLoggedIn();
     mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: 1, imageTheme: "default" },
+      data: { imageTheme: "default" },
       isLoading: false,
       error: null,
       refetch: vi.fn(),
@@ -276,7 +246,7 @@ describe("Settings page", () => {
       isLoading: false,
     } as any);
     mockUsePdsInfo.mockReturnValue({
-      data: { recordCount: 0, pdsUrl: null },
+      data: { pdsUrl: null },
       isLoading: false,
     } as any);
     renderWithProviders(<Settings />);
@@ -301,7 +271,7 @@ describe("Settings page", () => {
       isLoading: false,
     } as any);
     mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: 1, imageTheme: "default" },
+      data: { imageTheme: "default" },
       isLoading: false,
       error: null,
       refetch: vi.fn(),
@@ -311,7 +281,7 @@ describe("Settings page", () => {
       isLoading: false,
     } as any);
     mockUsePdsInfo.mockReturnValue({
-      data: { recordCount: 0, pdsUrl: null },
+      data: { pdsUrl: null },
       isLoading: false,
     } as any);
     renderWithProviders(<Settings />);
@@ -324,7 +294,7 @@ describe("Settings page", () => {
   it("opens delete account modal when 'Delete my data' is clicked", async () => {
     setupLoggedIn();
     mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: 1, imageTheme: "default" },
+      data: { imageTheme: "default" },
       isLoading: false,
       error: null,
       refetch: vi.fn(),
@@ -334,7 +304,7 @@ describe("Settings page", () => {
       isLoading: false,
     } as any);
     mockUsePdsInfo.mockReturnValue({
-      data: { recordCount: 0, pdsUrl: null },
+      data: { pdsUrl: null },
       isLoading: false,
     } as any);
     renderWithProviders(<Settings />);
@@ -347,7 +317,7 @@ describe("Settings page", () => {
   it("calls delete API and redirects on confirming delete account", async () => {
     setupLoggedIn();
     mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: 1, imageTheme: "default" },
+      data: { imageTheme: "default" },
       isLoading: false,
       error: null,
       refetch: vi.fn(),
@@ -357,7 +327,7 @@ describe("Settings page", () => {
       isLoading: false,
     } as any);
     mockUsePdsInfo.mockReturnValue({
-      data: { recordCount: 0, pdsUrl: null },
+      data: { pdsUrl: null },
       isLoading: false,
     } as any);
 
@@ -397,7 +367,7 @@ describe("Settings page", () => {
   it("restores body styles when delete account API fails", async () => {
     setupLoggedIn();
     mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: 1, imageTheme: "default" },
+      data: { imageTheme: "default" },
       isLoading: false,
       error: null,
       refetch: vi.fn(),
@@ -407,7 +377,7 @@ describe("Settings page", () => {
       isLoading: false,
     } as any);
     mockUsePdsInfo.mockReturnValue({
-      data: { recordCount: 0, pdsUrl: null },
+      data: { pdsUrl: null },
       isLoading: false,
     } as any);
 
@@ -427,7 +397,7 @@ describe("Settings page", () => {
   it("clicking Cancel on the delete modal closes it (onClose callback)", async () => {
     setupLoggedIn();
     mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: 1, imageTheme: "default" },
+      data: { imageTheme: "default" },
       isLoading: false,
       error: null,
       refetch: vi.fn(),
@@ -437,7 +407,7 @@ describe("Settings page", () => {
       isLoading: false,
     } as any);
     mockUsePdsInfo.mockReturnValue({
-      data: { recordCount: 0, pdsUrl: null },
+      data: { pdsUrl: null },
       isLoading: false,
     } as any);
     renderWithProviders(<Settings />);
@@ -524,7 +494,7 @@ describe("Settings page", () => {
   it("renders correctly in dark mode (covers dark-style branches)", () => {
     setupLoggedIn();
     mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: 1, imageTheme: "default" },
+      data: { imageTheme: "default" },
       isLoading: false,
       error: null,
       refetch: vi.fn(),
@@ -534,7 +504,7 @@ describe("Settings page", () => {
       isLoading: false,
     } as any);
     mockUsePdsInfo.mockReturnValue({
-      data: { recordCount: 42, pdsUrl: "https://bsky.social" },
+      data: { pdsUrl: "https://bsky.social" },
       isLoading: false,
     } as any);
     renderWithProviders(<Settings />, { colorScheme: "dark" });
@@ -549,7 +519,7 @@ describe("Settings page", () => {
     });
     setupLoggedIn();
     mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: 1, imageTheme: "default" },
+      data: { imageTheme: "default" },
       isLoading: false,
       error: null,
       refetch: vi.fn(),
@@ -559,7 +529,7 @@ describe("Settings page", () => {
       isLoading: false,
     } as any);
     mockUsePdsInfo.mockReturnValue({
-      data: { recordCount: 0, pdsUrl: null },
+      data: { pdsUrl: null },
       isLoading: false,
     } as any);
     renderWithProviders(<Settings />);
@@ -574,27 +544,6 @@ describe("Settings page", () => {
     });
   });
 
-  it("disables the PDS sync switch while its own save is in flight", () => {
-    mockMutation("pdsSyncEnabled");
-    setupLoggedIn();
-    mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: 1, imageTheme: "default" },
-      isLoading: false,
-      error: null,
-      refetch: vi.fn(),
-    } as any);
-    mockUseUserStats.mockReturnValue({
-      data: { messageCount: 0, memberSince: null },
-      isLoading: false,
-    } as any);
-    mockUsePdsInfo.mockReturnValue({
-      data: { recordCount: 0, pdsUrl: null },
-      isLoading: false,
-    } as any);
-    renderWithProviders(<Settings />);
-    expect(screen.getByRole("switch", { name: en.settingsPage.pdsSync })).toBeDisabled();
-  });
-
   it("shows skeleton for daily notifications card while bot-follow status is loading", () => {
     setupLoggedIn();
     mockUseBotFollow.mockReturnValue({
@@ -602,7 +551,7 @@ describe("Settings page", () => {
       isLoading: true,
     } as any);
     mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: 1, imageTheme: "default" },
+      data: { imageTheme: "default" },
       isLoading: false,
       error: null,
       refetch: vi.fn(),
@@ -612,7 +561,7 @@ describe("Settings page", () => {
       isLoading: false,
     } as any);
     mockUsePdsInfo.mockReturnValue({
-      data: { recordCount: 0, pdsUrl: null },
+      data: { pdsUrl: null },
       isLoading: false,
     } as any);
     renderWithProviders(<Settings />);
@@ -625,7 +574,7 @@ describe("Settings page", () => {
       isLoading: false,
     } as any);
     mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: 1, imageTheme: "default" },
+      data: { imageTheme: "default" },
       isLoading: false,
       error: null,
       refetch: vi.fn(),
@@ -635,7 +584,7 @@ describe("Settings page", () => {
       isLoading: false,
     } as any);
     mockUsePdsInfo.mockReturnValue({
-      data: { recordCount: 0, pdsUrl: null },
+      data: { pdsUrl: null },
       isLoading: false,
     } as any);
     renderWithProviders(<Settings />);

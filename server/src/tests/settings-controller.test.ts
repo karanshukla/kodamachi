@@ -27,14 +27,11 @@ describe("Settings (Hono)", () => {
 
   function makeService(overrides: any = {}): any {
     return {
-      getUserSettings: mock(async () => ({ pdsSyncEnabled: true, imageTheme: "default" })),
-      createDefaultSettings: mock(async () => ({
-        pdsSyncEnabled: false,
-        imageTheme: "default",
-      })),
+      getUserSettings: mock(async () => ({ inboxEnabled: 1, imageTheme: "default" })),
+      createDefaultSettings: mock(async () => ({ inboxEnabled: 1, imageTheme: "default" })),
       getStats: mock(async () => ({ messageCount: 0 })),
-      getPdsInfo: mock(async () => ({ pdsUrl: "https://bsky.social", count: 0 })),
-      updateSettings: mock(async () => ({ pdsSyncEnabled: true, imageTheme: "compressed" })),
+      getPdsInfo: mock(async () => ({ pdsUrl: "https://bsky.social" })),
+      updateSettings: mock(async () => ({ inboxEnabled: 1, imageTheme: "compressed" })),
       ...overrides,
     };
   }
@@ -120,31 +117,11 @@ describe("Settings (Hono)", () => {
       assert.strictEqual(res.status, 403);
     });
 
-    test("returns 401 when agent is null", async () => {
-      const { app, headers } = makeApp({
-        ctxOverrides: { oauthClient: { restore: mock(async () => null) } },
-      });
-      const res = await app.request("/pds-info", { headers });
-      assert.strictEqual(res.status, 401);
-    });
-
     test("returns PDS info on success", async () => {
       const { app, headers } = makeApp();
       const res = await app.request("/pds-info", { headers });
       const body = await res.json();
-      assert.deepStrictEqual(body, { pdsUrl: "https://bsky.social", count: 0 });
-    });
-
-    test("returns 500 on error", async () => {
-      const { app, headers } = makeApp({
-        serviceOverride: {
-          getPdsInfo: mock(async () => {
-            throw new Error("err");
-          }),
-        },
-      });
-      const res = await app.request("/pds-info", { headers });
-      assert.strictEqual(res.status, 500);
+      assert.deepStrictEqual(body, { pdsUrl: "https://bsky.social" });
     });
   });
 
@@ -154,7 +131,7 @@ describe("Settings (Hono)", () => {
       const res = await app.request("/settings", {
         method: "POST",
         headers: jsonHeaders(sessionHeader(null)),
-        body: JSON.stringify({ pdsSyncEnabled: true }),
+        body: JSON.stringify({ inboxEnabled: true }),
       });
       assert.strictEqual(res.status, 403);
     });
@@ -164,10 +141,23 @@ describe("Settings (Hono)", () => {
       const res = await app.request("/settings", {
         method: "POST",
         headers: jsonHeaders(headers),
-        body: JSON.stringify({ pdsSyncEnabled: true, imageTheme: "compressed" }),
+        body: JSON.stringify({ inboxEnabled: true, imageTheme: "compressed" }),
       });
       const body = await res.json();
-      assert.deepStrictEqual(body, { pdsSyncEnabled: true, imageTheme: "compressed" });
+      assert.deepStrictEqual(body, { inboxEnabled: 1, imageTheme: "compressed" });
+    });
+
+    test("drops pdsSyncEnabled from a client that still sends it", async () => {
+      const { app, service, headers } = makeApp();
+      const res = await app.request("/settings", {
+        method: "POST",
+        headers: jsonHeaders(headers),
+        body: JSON.stringify({ pdsSyncEnabled: true, inboxEnabled: false }),
+      });
+      assert.strictEqual(res.status, 200);
+      const passed = service.updateSettings.mock.calls[0][1];
+      assert.ok(!("pdsSyncEnabled" in passed));
+      assert.strictEqual(passed.inboxEnabled, false);
     });
 
     test("passes only provided fields through to the service (partial update)", async () => {
@@ -179,7 +169,6 @@ describe("Settings (Hono)", () => {
       });
       const passed = service.updateSettings.mock.calls[0][1];
       assert.strictEqual(passed.inboxEnabled, false);
-      assert.strictEqual(passed.pdsSyncEnabled, undefined);
       assert.strictEqual(passed.profanityFilterEnabled, undefined);
     });
 
@@ -371,7 +360,7 @@ describe("Settings (Hono)", () => {
       const res = await app.request("/settings", {
         method: "POST",
         headers: jsonHeaders(headers),
-        body: JSON.stringify({ pdsSyncEnabled: false }),
+        body: JSON.stringify({ inboxEnabled: false }),
       });
       assert.strictEqual(res.status, 500);
     });

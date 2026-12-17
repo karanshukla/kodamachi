@@ -352,9 +352,8 @@ export const en = {
     heading: "Settings",
     accountOverview: "Account overview",
     updateFailedTitle: "Update failed",
-    pdsSync: "PDS sync (legacy)",
+    pdsSync: "PDS sync (removed)",
     messagesInInbox: "Messages in inbox",
-    answersOnPds: "Answers on PDS",
     activeSince: "Active since",
     pdsLabel: "PDS",
     defaultClient: "Preferred client",
@@ -369,7 +368,7 @@ export const en = {
     deleteAccountMessage:
       "Are you sure you want to delete your account and all data? This cannot be undone.",
     pdsSyncDescription: (appName: string) =>
-      `PDS sync is a legacy feature and will be removed. ${appName} now keeps your anonymous messages in a private space on your Bluesky account automatically, which is more private and better suited to the protocol. Until PDS sync goes, it saves a copy of each message to your Bluesky PDS (Personal Data Server), where records are public. Turn this off to keep them on ${appName}'s servers only. Posting to Bluesky is unaffected.`,
+      `PDS sync has been removed: the copies it saved to your Bluesky PDS were public. ${appName} now keeps your messages in a private space on your Bluesky account, or in its own database if your account server can't host one yet. Copies left on your PDS are deleted the next time you open ${appName}.`,
     feedTitle: (appName: string) => `${appName} feed`,
     feedDescription: (appName: string) =>
       `Browse anonymous questions and answers posted by everyone on ${appName} worldwide. This feed may contain content intended for adults. View at your own discretion.`,
@@ -410,7 +409,6 @@ export const en = {
       SETTINGS_FETCH_FAILED: "We couldn't load your settings. Please try again.",
       SETTINGS_UPDATE_FAILED: "We couldn't save your settings. Please try again.",
       STATS_FETCH_FAILED: "We couldn't load your stats. Please try again.",
-      PDS_INFO_FETCH_FAILED: "We couldn't load your PDS info. Please try again.",
       PUSH_NOT_CONFIGURED: "Push notifications aren't available on this server.",
       PUSH_SUBSCRIBE_FAILED: "We couldn't turn on push notifications. Please try again.",
       PUSH_UNSUBSCRIBE_FAILED: "We couldn't turn off push notifications. Please try again.",
@@ -452,7 +450,7 @@ export const en = {
     inbox: {
       heading: "Your inbox",
       body: (appName: string) =>
-        `Questions stay in ${appName}'s database until you delete them. They're also kept in a private space on your Bluesky account. PDS sync is a legacy option that will be removed. If your account server can't hold a space yet, it can save a copy of each question to your Bluesky account instead, where records are public.`,
+        `Questions stay in ${appName}'s database until you delete them. If your account server supports spaces, they're also kept in a private space on your Bluesky account.`,
     },
     notifications: {
       heading: "Notifications",

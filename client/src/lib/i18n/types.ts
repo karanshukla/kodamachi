@@ -208,7 +208,6 @@ export interface SettingsPageMessages {
   updateFailedTitle: string;
   pdsSync: string;
   messagesInInbox: string;
-  answersOnPds: string;
   activeSince: string;
   pdsLabel: string;
   defaultClient: string;

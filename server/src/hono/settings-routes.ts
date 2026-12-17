@@ -4,8 +4,7 @@ import { Hono } from "hono";
 import { errorBody } from "#/lib/errors";
 import { isSupportedLocaleTag } from "#/lib/i18n";
 import { SettingsService } from "#/services/settings-service";
-import { initializeAgentFromHonoSession } from "./session-agent-hono";
-import { notAuthenticated, sessionDid, sessionExpired, validateJson } from "./route-helpers";
+import { notAuthenticated, sessionDid, validateJson } from "./route-helpers";
 
 import type { AppContext } from "#/index";
 
@@ -28,7 +27,6 @@ const DEFAULT_CLIENT_ID_MAX_LENGTH = 64;
 const THEME_ID_MAX_LENGTH = 32;
 
 const updateSchema = z.object({
-  pdsSyncEnabled: z.boolean().optional(),
   imageTheme: z.string().min(1).max(THEME_ID_MAX_LENGTH).nullable().optional(),
   inboxEnabled: z.boolean().optional(),
   profanityFilterEnabled: z.boolean().optional(),
@@ -85,15 +83,7 @@ export function createSettingsHono(ctx: AppContext, deps: SettingsDeps = {}): Ho
   app.get("/pds-info", async (c) => {
     const did = sessionDid(c);
     if (!did) return notAuthenticated(c);
-    const agent = await initializeAgentFromHonoSession(c, ctx);
-    if (!agent) return sessionExpired(c);
-    try {
-      const info = await settingsService.getPdsInfo(did, agent, ctx.idResolver);
-      return c.json(info);
-    } catch (err) {
-      ctx.logger.error({ err, did }, "Failed to fetch PDS info");
-      return c.json(errorBody("PDS_INFO_FETCH_FAILED", "Failed to fetch PDS info"), 500);
-    }
+    return c.json(await settingsService.getPdsInfo(did, ctx.idResolver));
   });
 
   app.post("/settings", validateJson(updateSchema), async (c) => {
@@ -108,7 +98,6 @@ export function createSettingsHono(ctx: AppContext, deps: SettingsDeps = {}): Ho
        * only the provided fields on an existing row" pin the two meanings.
        */
       const updatedSettings = await settingsService.updateSettings(did, {
-        pdsSyncEnabled: body.pdsSyncEnabled,
         // imageTheme is not nullable in the service, so null means "leave it".
         imageTheme: body.imageTheme ?? undefined,
         inboxEnabled: body.inboxEnabled,

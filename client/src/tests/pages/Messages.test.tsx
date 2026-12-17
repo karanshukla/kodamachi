@@ -203,7 +203,7 @@ describe("Messages page", () => {
     mockUseDeleteMessage.mockReturnValue(noopMutation);
     mockUseRespondToMessage.mockReturnValue(noopMutation);
     mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: false, imageTheme: "default" },
+      data: { imageTheme: "default" },
       isLoading: false,
     } as any);
     mockUseUpdateUserSettings.mockReturnValue(noopMutation);
@@ -238,7 +238,7 @@ describe("Messages page", () => {
     mockUseDeleteMessage.mockReturnValue(noopMutation);
     mockUseRespondToMessage.mockReturnValue(noopMutation);
     mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: false, imageTheme: "default" },
+      data: { imageTheme: "default" },
       isLoading: false,
     } as any);
     mockUseUpdateUserSettings.mockReturnValue(noopMutation);
@@ -311,7 +311,7 @@ describe("Messages page", () => {
     mockUseDeleteMessage.mockReturnValue(noopMutation);
     mockUseRespondToMessage.mockReturnValue(noopMutation);
     mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: false, imageTheme: "default" },
+      data: { imageTheme: "default" },
       isLoading: false,
     } as any);
     mockUseUpdateUserSettings.mockReturnValue(noopMutation);
@@ -385,7 +385,7 @@ describe("Messages page", () => {
     mockUseDeleteMessage.mockReturnValue(noopMutation);
     mockUseRespondToMessage.mockReturnValue(noopMutation);
     mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: false, imageTheme: "default" },
+      data: { imageTheme: "default" },
       isLoading: false,
     } as any);
     mockUseUpdateUserSettings.mockReturnValue(noopMutation);
@@ -428,7 +428,7 @@ describe("Messages page", () => {
     mockUseRespondToMessage.mockReturnValue(noopMutation);
     mockUseAddExampleMessages.mockReturnValue(noopMutation);
     mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: false, imageTheme: "default" },
+      data: { imageTheme: "default" },
       isLoading: false,
     } as any);
     mockUseUpdateUserSettings.mockReturnValue(noopMutation);
@@ -448,7 +448,7 @@ describe("Messages page", () => {
   it("falls back to the 'Default' theme label when userSettings.imageTheme is undefined", () => {
     setupMocks();
     mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: false },
+      data: {},
       isLoading: false,
     } as any);
     renderWithProviders(<Messages />);
@@ -631,7 +631,6 @@ describe("Messages page", () => {
     mockUseAddExampleMessages.mockReturnValue(noopMutation);
     mockUseUserSettings.mockReturnValue({
       data: {
-        pdsSyncEnabled: false,
         imageTheme: "default",
         touchpointLocale: "es",
       },

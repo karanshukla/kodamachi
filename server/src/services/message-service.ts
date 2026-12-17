@@ -7,11 +7,16 @@ import { errorMessage } from "../lib/errors";
 import { getServerMessages } from "../lib/i18n";
 import { findProfanity } from "../lib/profanity";
 import type { ProfanityMatch } from "../lib/profanity";
-import { listLegacyRecords } from "../lib/legacy-records";
+import {
+  deleteLegacyRecords,
+  listLegacyRecords,
+  type LegacyRecordError,
+  type LegacyRecordEntry,
+} from "../lib/legacy-records";
 import { KyselyDrainMarker, type DrainMarker } from "./inbox-drain-marker";
 import { withRetry } from "../lib/retry";
 import { ids } from "../lexicon/lexicons";
-import { type Record as MessageSchemaRecord } from "../lexicon/types/app/navyfragen/message";
+import { validateRecord } from "../lexicon/types/app/navyfragen/message";
 import { imageGenerator } from "../lib/image-generator";
 import { readImageTheme } from "./image-theme";
 import { KyselyInboxStore, type InboxStore, type Message } from "./inbox-store";
@@ -23,9 +28,15 @@ export interface ProfileResolver {
   resolveDidToHandle(did: string): Promise<string | undefined>;
 }
 
-interface SyncOutcome {
+interface ImportOutcome {
   count: number;
-  errors: { tid: string; error: string }[];
+  errors: LegacyRecordError[];
+}
+
+export interface LegacyMoveOutcome {
+  imported: number;
+  deleted: number;
+  errors: LegacyRecordError[];
 }
 
 /**
@@ -363,68 +374,31 @@ export class MessageService {
     }
   }
 
-  private async pushMissingToPds(
-    localMessages: Message[],
-    pdsRecords: { rkey: string }[],
-    agent: Agent
-  ): Promise<SyncOutcome> {
-    const pdsRkeys = new Set(pdsRecords.map((r) => r.rkey));
-    const outcome: SyncOutcome = { count: 0, errors: [] };
-
-    for (const dbMessage of localMessages) {
-      if (pdsRkeys.has(dbMessage.tid)) continue;
-
-      try {
-        await agent.com.atproto.repo.createRecord({
-          repo: agent.assertDid,
-          collection: ids.AppNavyfragenMessage,
-          rkey: dbMessage.tid,
-          record: {
-            $type: ids.AppNavyfragenMessage,
-            createdAt: dbMessage.createdAt,
-            message: dbMessage.message,
-            recipient: dbMessage.recipient,
-          } satisfies MessageSchemaRecord,
-        });
-        outcome.count++;
-      } catch (err: unknown) {
-        outcome.errors.push({
-          tid: dbMessage.tid,
-          error: errorMessage(err) || "Unknown error during PDS record creation",
-        });
-      }
-    }
-    return outcome;
-  }
-
   /**
    * Records are filed under the syncing user, never the recipient they name.
-   * @see [message-service.test.ts](../tests/message-service.test.ts) — "syncMessages
-   * files a record naming another recipient under the syncing user".
+   * @see [message-service.test.ts](../tests/message-service.test.ts) —
+   * "moveLegacyRecordsToInbox files a record naming another recipient under the
+   * syncing user".
    */
-  private async importMissingFromPds(
+  private async importMissing(
     userDid: string,
-    pdsRecords: { rkey: string; value: MessageSchemaRecord }[],
+    records: LegacyRecordEntry[],
     localMessages: Message[]
-  ): Promise<SyncOutcome> {
+  ): Promise<ImportOutcome> {
     const localTids = new Set(localMessages.map((m) => m.tid));
-    const outcome: SyncOutcome = { count: 0, errors: [] };
+    const outcome: ImportOutcome = { count: 0, errors: [] };
 
-    for (const pdsRecord of pdsRecords) {
-      if (localTids.has(pdsRecord.rkey)) continue;
+    for (const record of records) {
+      if (localTids.has(record.rkey)) continue;
 
       try {
         await this.inbox.putIgnoringDuplicates(userDid, [
-          {
-            tid: pdsRecord.rkey,
-            message: pdsRecord.value.message,
-            createdAt: pdsRecord.value.createdAt,
-          },
+          { tid: record.rkey, message: record.value.message, createdAt: record.value.createdAt },
         ]);
         outcome.count++;
       } catch (err: unknown) {
         outcome.errors.push({
-          tid: pdsRecord.rkey,
+          rkey: record.rkey,
           error: errorMessage(err) || "Unknown error during DB import",
         });
       }
@@ -433,53 +407,38 @@ export class MessageService {
   }
 
   /**
-   * A drained user's inbox lives in their space, so sync would only recreate the
-   * legacy PDS records the drain deleted.
-   * @see [message-service.test.ts](../tests/message-service.test.ts) — "syncMessages
-   * leaves the PDS alone for a drained user" and "syncMessages still syncs a user
-   * who is not drained".
+   * The fallback for a user without an inbox space: their public
+   * `app.navyfragen.message` records move into the inbox and are deleted from
+   * the PDS. A record that failed to import stays on the PDS for the next
+   * sign-in, and so does one that fails validation. A drained user is left to
+   * the space drain, which moves the same records into the space.
+   * @see [message-service.test.ts](../tests/message-service.test.ts) —
+   * "moveLegacyRecordsToInbox keeps a record whose import failed" and
+   * "moveLegacyRecordsToInbox leaves the PDS alone for a drained user".
    */
-  async syncMessages(
-    userDid: string,
-    agent: Agent
-  ): Promise<{
-    success: boolean;
-    message?: string;
-    syncedCount?: number;
-    importedCount?: number;
-    errorCount?: number;
-    errors?: { tid: string; error: string }[];
-  }> {
+  async moveLegacyRecordsToInbox(userDid: string, agent: Agent): Promise<LegacyMoveOutcome> {
     try {
       if (await this.drained.isDrained(userDid)) {
-        return { success: true, syncedCount: 0, importedCount: 0, errorCount: 0, errors: [] };
+        return { imported: 0, deleted: 0, errors: [] };
       }
-      const pdsRecords = await listLegacyRecords(userDid, agent, this.logger);
-      const localMessages = await this.inbox.list(userDid);
-
-      const pushOutcome = await this.pushMissingToPds(localMessages, pdsRecords, agent);
-      const importOutcome = await this.importMissingFromPds(userDid, pdsRecords, localMessages);
-
-      const syncedCount = pushOutcome.count;
-      const importedCount = importOutcome.count;
-      const syncErrors = [...pushOutcome.errors, ...importOutcome.errors];
-      const errorCount = syncErrors.length;
+      const valid = (await listLegacyRecords(userDid, agent, this.logger)).filter(
+        (r) => validateRecord(r.value).success
+      );
+      const imported = await this.importMissing(userDid, valid, await this.inbox.list(userDid));
+      const failedImports = new Set(imported.errors.map((e) => e.rkey));
+      const inInbox = valid.filter((r) => !failedImports.has(r.rkey));
+      const deleteErrors = await deleteLegacyRecords(inInbox, userDid, agent);
+      const errors = [...imported.errors, ...deleteErrors];
+      const deleted = inInbox.length - deleteErrors.length;
 
       this.logger.info(
-        { did: userDid, syncedCount, importedCount, errorCount },
-        "Bidirectional PDS sync completed"
+        { did: userDid, imported: imported.count, deleted, errorCount: errors.length },
+        "Legacy PDS records moved to the inbox"
       );
-
-      return {
-        success: true,
-        syncedCount,
-        importedCount,
-        errorCount,
-        errors: syncErrors,
-      };
+      return { imported: imported.count, deleted, errors };
     } catch (err: unknown) {
-      this.logger.error({ err, did: userDid }, "Error during message sync process");
-      throw new Error("Failed to sync messages to PDS", { cause: err });
+      this.logger.error({ err, did: userDid }, "Failed to move legacy PDS records to the inbox");
+      throw new Error("Failed to move legacy PDS records to the inbox", { cause: err });
     }
   }
   /* v8 ignore next 1 */

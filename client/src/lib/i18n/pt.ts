@@ -365,9 +365,8 @@ export const pt = {
     heading: "Configurações",
     accountOverview: "Visão geral da conta",
     updateFailedTitle: "Falha na atualização",
-    pdsSync: "Sincronização com o PDS (legada)",
+    pdsSync: "Sincronização com o PDS (removida)",
     messagesInInbox: "Mensagens na caixa de entrada",
-    answersOnPds: "Respostas no PDS",
     activeSince: "Ativo desde",
     pdsLabel: "PDS",
     defaultClient: "Cliente preferido",
@@ -382,7 +381,7 @@ export const pt = {
     deleteAccountMessage:
       "Tem certeza de que deseja excluir sua conta e todos os dados? Isso não pode ser desfeito.",
     pdsSyncDescription: (appName: string) =>
-      `A sincronização com o PDS é um recurso legado e será removida. O ${appName} agora guarda suas mensagens anônimas automaticamente em um espaço privado da sua conta Bluesky, o que é mais privado e mais adequado ao protocolo. Enquanto existir, ela salva uma cópia de cada mensagem no seu PDS do Bluesky (servidor de dados pessoais), onde os registros são públicos. Desative isso para mantê-las apenas nos servidores do ${appName}. A publicação no Bluesky não é afetada.`,
+      `A sincronização com o PDS foi removida: as cópias que ela salvava no seu PDS do Bluesky eram públicas. O ${appName} agora guarda suas mensagens em um espaço privado da sua conta Bluesky, ou no próprio banco de dados se o servidor da sua conta ainda não puder hospedar um. As cópias que restarem no seu PDS serão apagadas na próxima vez que você abrir o ${appName}.`,
     feedTitle: (appName: string) => `Feed do ${appName}`,
     feedDescription: (appName: string) =>
       `Explore perguntas e respostas anônimas publicadas por todos no ${appName} ao redor do mundo. Este feed pode conter conteúdo destinado a adultos. Veja por sua conta e risco.`,
@@ -423,7 +422,6 @@ export const pt = {
       SETTINGS_FETCH_FAILED: "Não conseguimos carregar suas configurações. Tente novamente.",
       SETTINGS_UPDATE_FAILED: "Não conseguimos salvar suas configurações. Tente novamente.",
       STATS_FETCH_FAILED: "Não conseguimos carregar suas estatísticas. Tente novamente.",
-      PDS_INFO_FETCH_FAILED: "Não conseguimos carregar as informações do seu PDS. Tente novamente.",
       PUSH_NOT_CONFIGURED: "As notificações push não estão disponíveis neste servidor.",
       PUSH_SUBSCRIBE_FAILED: "Não conseguimos ativar as notificações push. Tente novamente.",
       PUSH_UNSUBSCRIBE_FAILED: "Não conseguimos desativar as notificações push. Tente novamente.",
@@ -467,7 +465,7 @@ export const pt = {
     inbox: {
       heading: "Sua caixa de entrada",
       body: (appName: string) =>
-        `As perguntas ficam no banco de dados do ${appName} até você apagá-las. Elas também ficam em um espaço privado da sua conta Bluesky. A sincronização PDS é uma opção legada e será removida. Se o servidor da sua conta ainda não puder hospedar um espaço, ela pode copiar cada pergunta para a sua conta Bluesky no lugar, onde os registros são públicos.`,
+        `As perguntas ficam no banco de dados do ${appName} até você apagá-las. Se o servidor da sua conta suportar espaços, elas também ficam em um espaço privado da sua conta Bluesky.`,
     },
     notifications: {
       heading: "Notificações",

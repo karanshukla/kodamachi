@@ -16,7 +16,6 @@ export interface AskCardCustomisation {
 
 export interface UserSettings extends AskCardCustomisation {
   did: string;
-  pdsSyncEnabled: number | boolean;
   imageTheme: string;
   inboxEnabled: number | boolean;
   profanityFilterEnabled: number | boolean;
@@ -34,7 +33,6 @@ export interface UserStats {
 
 export interface PdsInfo {
   pdsUrl: string | null;
-  recordCount: number;
 }
 
 export const settingsKeys = {
