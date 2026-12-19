@@ -15,9 +15,9 @@
     "lint": "bunx --bun oxlint .",
     "lint:fix": "bunx --bun oxlint . --fix",
     "typecheck": "bun check",
-    "test": "bun test --isolate --no-env-file --preload ./src/tests/test-bootstrap.js src/tests/",
+    "test": "bun test --isolate --parallel --no-env-file --preload ./src/tests/test-bootstrap.js src/tests/",
     "test:watch": "bun test --isolate --no-env-file --watch --preload ./src/tests/test-bootstrap.js src/tests/",
-    "test:coverage": "bun test --isolate --no-env-file --coverage --preload ./src/tests/test-bootstrap.js src/tests/",
+    "test:coverage": "bun test --isolate --parallel --no-env-file --coverage --preload ./src/tests/test-bootstrap.js src/tests/",
     "publish-lexicons": "bun src/scripts/publish-lexicons.ts"
   },
   "lint-staged": {
@@ -62,7 +62,7 @@
   },
   "devDependencies": {
     "@atproto/lex-cli": "^0.10.24",
-    "@types/bun": "1.4.4",
+    "@types/bun": "1.5.0",
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
     "oxlint": "^1.97.0",
