@@ -1,0 +1,19 @@
+name: Set up Bun
+description: >-
+  Installs the Bun version the docker/ images pin, so CI runs the runtime production
+  ships and Dependabot's docker bump moves both in one PR.
+runs:
+  using: composite
+  steps:
+    - id: version
+      shell: bash
+      run: |
+        versions=$(sed -nE 's#^FROM oven/bun:([0-9.]+)-alpine.*#\1#p' docker/Dockerfile.* | sort -u)
+        if [ "$(printf '%s\n' "$versions" | grep -c .)" -ne 1 ]; then
+          echo "::error::docker/Dockerfile.* must pin one oven/bun version, found: $versions"
+          exit 1
+        fi
+        echo "version=$versions" >> "$GITHUB_OUTPUT"
+    - uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: ${{ steps.version.outputs.version }}
