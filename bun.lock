@@ -104,7 +104,7 @@
         "envalid": "^8.2.0",
         "hono": "^4.13.18",
         "hono-rate-limiter": "^0.5.4",
-        "kysely": "^0.29.9",
+        "kysely": "^0.29.10",
         "multiformats": "^14.0.5",
         "obscenity": "^0.4.6",
         "pg": "^8.23.1",
@@ -1258,7 +1258,7 @@
 
     "kodamachi-server": ["kodamachi-server@workspace:server"],
 
-    "kysely": ["kysely@0.29.9", "", {}, "sha512-K48ErswC3MlIcBqR0pYIIEl+n9rIgwxgzaM1FxKHMXn7egxr1NHj7bCeF98mXl9A3/QoL5I7mo5S/mLXgeDgGA=="],
+    "kysely": ["kysely@0.29.10", "", {}, "sha512-iA90P/U8gpUd2LNn3rm4Y+aZnOdBkN+AWzHHgBPe8tVNC3BtOvmMY1uYngwFSK/bZ71a9b6EXY8hoEwAt2rgNA=="],
 
     "leven": ["leven@3.1.0", "", {}, "sha512-qsda+H8jTaUaN/x5vzW2rzc+8Rw4TAQ/4KjB46IwK5VH+IlVeeeje/EoZRpiXvIqjFgK84QffqPztGI3VBLG1A=="],
 
