@@ -57,7 +57,7 @@
     "@mantine/core": "^9.9.1",
     "@mantine/hooks": "^9.9.1",
     "@mantine/notifications": "^9.9.1",
-    "@tabler/icons": "^3.50.0",
+    "@tabler/icons": "^3.59.0",
     "@tabler/icons-react": "^3.55.0",
     "@tanstack/react-query": "^5.107.1",
     "@tanstack/react-query-devtools": "^5.106.1",
