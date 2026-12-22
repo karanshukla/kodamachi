@@ -1,8 +1,6 @@
 /* v8 ignore next 1 */
 import { Logger } from "pino";
-// web-push is CJS with undetectable named exports: import the default and destructure.
-import webPush from "web-push";
-const { sendNotification, setVapidDetails } = webPush;
+import { sendNotification, setVapidDetails } from "web-push";
 
 import type { Database } from "../database/db";
 
