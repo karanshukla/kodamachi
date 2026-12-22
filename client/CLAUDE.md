@@ -18,6 +18,12 @@ use `credentials: "include"`.
 - Custom messages on `.min()` / `.max()` take `{ error: "..." }`, not a plain string.
 - Validation errors are on `.issues`, not `.errors`.
 
+## UI copy
+
+Every string a user reads goes in `src/lib/i18n/en.ts` and the other four catalogs
+beside it, never inline: `bun run check:i18n` fails CI on bare prose in a component.
+`/* i18n-allow */` on the line exempts one that is not copy.
+
 ## UI feedback
 
 Transient feedback uses Mantine's `showNotification()` from `@mantine/notifications`
@@ -49,8 +55,7 @@ from "./Thing.styles"`). Anything computed from props is a named function there,
   Success and warning are an icon plus navy text. The mascot artwork is the only
   colour outside that, and its greens never become UI colours.
 - **Palette keys are named for their role, not their hue** — `primary`, `accent`,
-  `ink`, `danger`. `color="sunshine"` was a claim about a hue that a repaint would
-  falsify.
+  `ink`, `danger`. A hue name is wrong after the next repaint.
 - **The mark is the sprout bulb, bare.** No tile and no border behind it; the art's
   own outline carries it on both schemes. `BrandMark` and `Mascot` render the
   sprites in `public/mascot/`, which `scripts/mascot_assets.py` cuts from the
@@ -73,10 +78,8 @@ reach a Node global. `tsconfig.test.json` is the tests, with `types: ["node"]`
 for the `node:fs` imports the theme-token tests need. `bun run typecheck` runs
 both, and CI runs it in the `Client Tests` job.
 
-Tests need their own pass because nothing else checks them: `vite build` uses
-the app config, and vitest strips types rather than checking them. Before this
-split a test could call a catalog entry with the wrong argument type and stay
-green — one did, and it reached `main`.
+Tests need their own pass because nothing else checks them: `build` uses the app
+config, and vitest strips types rather than checking them.
 
 ## Testing & coverage
 
@@ -86,13 +89,11 @@ bun run test:coverage   # run from client/
 
 100% on all four metrics (statements, lines, branches, functions) via Vitest's
 **istanbul** provider, enforced by `coverage.thresholds` in `vite.config.ts` plus the
-Coveralls threshold. (v8 coverage could not work under Bun before 1.4 and buys nothing
-now that it can — `docs/runtime-notes.md`.)
+Coveralls threshold. Why not v8: `docs/runtime-notes.md`.
 
 ### `/* istanbul ignore */` convention
 
-`/* v8 ignore */` is inert under istanbul; there are none left in `src/` and none
-should be reintroduced. Pick the narrowest form: `ignore if` (unreachable `if` body),
+`/* v8 ignore */` is inert under istanbul, so don't use it. Pick the narrowest form: `ignore if` (unreachable `if` body),
 `ignore else` (guard that always passes), `ignore next` (whole statement or
 function).
 
@@ -108,11 +109,5 @@ statement first.
 
 ### Coverage exclusions
 
-`coverage.exclude` in `vite.config.ts`: `src/tests/**`, `src/main.tsx`,
-`src/Theme.tsx` (test infra and entry point), `src/vite-env.d.ts` (ambient),
-`src/styles/tokens.ts` and `src/**/*.styles.ts` (style constants),
-`src/pushPayload.ts` (type-only), `src/index.css` (stylesheet Vite registers as a
-module with no instrumentable statements).
-
-Adding an exclusion requires an entry in `docs/testing-notes.md` explaining why and
+The list is `coverage.exclude` in `vite.config.ts`. Adding an exclusion requires an entry in `docs/testing-notes.md` explaining why and
 what it would take to test.

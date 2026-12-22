@@ -23,31 +23,31 @@ Protocol `Agent` through `initializeAgentFromHonoSession()` in
 
 The session is intentionally thin — Bluesky OAuth is the authorization proxy, so an
 expired Bluesky session invalidates the kodamachi session too. The cookie is Hono's
-signed-cookie (single `nf-session`, HMAC-SHA256), not wire-compatible with the former
-cookie-session/keygrip scheme.
+signed-cookie (single `nf-session`, HMAC-SHA256).
 
 ### Database
 
 Kysely. SQLite in development (`:memory:` by default) via `bun:sqlite`, PostgreSQL in
-production when `POSTGRESQL_URL` is set. Schema and migrations live entirely in
-`src/database/db.ts` — add new ones as numbered keys (`"007"`, …) in the `migrations`
-object; Kysely applies them in order at startup via `migrateToLatest()`.
+production when `POSTGRESQL_URL` is set, so a migration has to run on both. Table types
+are in `src/database/schema.ts`. Add a migration as the next numbered key in the
+`migrations` object in `src/database/migrations.ts`, and never edit a key that has
+shipped: Kysely applies them in order at startup via `migrateToLatest()`.
 
 ### In-process state, and the replica count that makes it safe
 
 `RenderService` (`src/services/render-service.ts`) holds finished question-image
 renders in an in-process TTL cache until the user confirms the post. That is only
 correct because a user's render and their polls land on the same process: both server
-services run **one replica each** (`numReplicas: 1`, NA + EU), and `caddy/Caddyfile`
-pins an authenticated session to a region by the `nf-region` cookie.
+services run **one replica each** (`replicas` in `.railway/railway.ts`, NA + EU), and
+`caddy/Caddyfile` pins an authenticated session to a region by the `nf-region` cookie.
 
 Deploy overlap is the one exposure — Railway starts the new instance before draining
 the old, so for a minute or two a poll can hit a process that never saw the render.
 Handled, not engineered away: a missing key reads as `unknown` and the client
 re-renders. The work is pure and safe to redo.
 
-> **Tripwire: the day `numReplicas` goes above 1 in either region, this breaks
-> silently.** `lb_policy round_robin` has no stickiness, so polls would round-robin
+> **Tripwire: the day a server service goes above one replica in either region, this
+> breaks silently.** `lb_policy round_robin` has no stickiness, so polls would round-robin
 > across instances and mostly miss. The result store then has to move to a **new,
 > authenticated** Valkey — never the Anubis instance, which is deliberately
 > passwordless (`.claude/skills/railway-deployment/SKILL.md`) and would then be
@@ -97,12 +97,10 @@ bun run test:coverage   # run from server/
 
 97% lines, gated by Coveralls rather than by `bunfig.toml`: Bun's own
 `coverageThreshold` is enforced per file rather than on the total, so a run whose
-aggregate clears the bar still exits 1 on any single file under it, and none is set
-(setting one previously forced a `continue-on-error` that swallowed test failures —
-see `docs/testing-notes.md`). Bun's lcov has no branch data and honors no ignore markers,
-so per-file exclusion goes in `coveragePathIgnorePatterns` in `bunfig.toml`. Check that
-file for the current list and per-file rationale; it is the source of truth and can
-drift ahead of this note. Adding an exclusion requires an entry in `docs/testing-notes.md`
+aggregate clears the bar still exits 1 on any single file under it. Leave it unset
+(`docs/testing-notes.md`). Bun's lcov has no branch data and honors no ignore markers,
+so per-file exclusion goes in `coveragePathIgnorePatterns` in `bunfig.toml`, with its
+reason beside it. Adding an exclusion requires an entry in `docs/testing-notes.md`
 explaining why and what it would take to test.
 
 Mocking: dependency injection first (chainable DB builders passed into constructors),
