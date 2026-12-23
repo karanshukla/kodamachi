@@ -312,6 +312,20 @@ describe("Messages (Hono)", () => {
       assert.deepStrictEqual(body, { tid: "t2" });
     });
 
+    test("limits a question by bytes, as its record does", async () => {
+      const { app, headers, service } = makeApp();
+      const send = (message: string) =>
+        app.request("/messages/send", {
+          method: "POST",
+          headers: jsonHeaders(headers),
+          body: JSON.stringify({ recipient: "did:foo", message }),
+        });
+      assert.strictEqual((await send("質".repeat(167))).status, 400);
+      assert.strictEqual(service.sendMessage.mock.calls.length, 0);
+      assert.strictEqual((await send("質".repeat(166))).status, 200);
+      assert.strictEqual((await send("x".repeat(500))).status, 200);
+    });
+
     test("triggers sendNewMessageNotification (fire-and-forget) on success", async () => {
       const { app, notifications, headers } = makeApp();
       await app.request("/messages/send", {

@@ -2,8 +2,10 @@ import assert from "node:assert";
 import { test, describe, beforeEach, mock } from "bun:test";
 
 import { type Agent } from "@atproto/api";
+import type { DatetimeString } from "@atproto/lex-schema";
 import { type Logger } from "pino";
 
+import * as question from "../space-lexicon/app/kodamachi/inbox/question";
 import { DRAIN_BATCH_SIZE, InboxDrain } from "../services/inbox-drain";
 import { MemoryDrainMarker } from "./helpers/memory-drain-marker";
 import { MemoryInboxStore } from "./helpers/memory-inbox-store";
@@ -117,6 +119,26 @@ describe("InboxDrain", () => {
 
     assert.ok(target.tids(ALICE).includes("anon-t"));
     assert.strictEqual(outcome.backfilled, 1);
+  });
+
+  test("shortens a table row too long for the space instead of failing the drain", async () => {
+    const put = target.putIgnoringDuplicates.bind(target);
+    target.putIgnoringDuplicates = async (recipient, questions) => {
+      for (const { message, createdAt } of questions) {
+        question.$validate(question.$build({ message, createdAt: createdAt as DatetimeString }));
+      }
+      await put(recipient, questions);
+    };
+    const createdAt = "2026-09-01T00:00:00.000Z";
+    // 170 characters, but 510 bytes: the lexicon counts bytes.
+    table.seed(ALICE, { tid: "anon-long", message: "質".repeat(170), createdAt });
+    table.seed(ALICE, { tid: "anon-short", message: "hi", createdAt });
+
+    await drain.run(ALICE, fakeAgent([]).agent);
+
+    assert.strictEqual((await target.find(ALICE, "anon-long"))?.message, `${"質".repeat(165)}…`);
+    assert.strictEqual((await target.find(ALICE, "anon-short"))?.message, "hi");
+    assert.ok(await marker.isDrained(ALICE));
   });
 
   test("writes a question held in both the table and the PDS once, as the table has it", async () => {
