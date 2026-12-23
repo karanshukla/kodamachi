@@ -7,9 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { test, describe, beforeAll, afterAll, beforeEach, afterEach, mock } from "bun:test";
 
-// web-push is CJS: import the default and destructure (ESM can't detect its named exports).
-import webPush from "web-push";
-const { generateVAPIDKeys } = webPush;
+import { generateVAPIDKeys } from "web-push";
 
 import {
   NotificationService,

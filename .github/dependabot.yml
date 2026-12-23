@@ -37,7 +37,8 @@ updates:
           - "@vitest/*"
 
   # The oven/bun base image is pinned to an exact version so this opens the PRs
-  # that move it; a floating `1.4-alpine` tag would never be bumped.
+  # that move it; a floating `1.5-alpine` tag would never be bumped. CI reads the
+  # same pin (.github/actions/setup-bun), so these PRs test the new Bun too.
   - package-ecosystem: "docker"
     directory: "/docker"
     schedule:

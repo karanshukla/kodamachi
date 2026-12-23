@@ -31,7 +31,7 @@ subsystems above so the awake window is quiet too.
   init, the launch/close cycle leaks zombie PIDs until the table is exhausted.
 
 Railway builds this from `docker/Dockerfile.html-to-image` (root context, like
-`Dockerfile.server`/`Dockerfile.client`), pinned in `railway/html-to-image.json` —
+`Dockerfile.server`/`Dockerfile.client`), pinned in `.railway/railway.ts` —
 see `.claude/skills/railway-deployment/SKILL.md`.
 
 ## Running it
@@ -46,7 +46,7 @@ docker run --rm -p 3033:3033 --shm-size=256m html-to-image
 
 ## Tests
 
-Bun runs Node's `node:test` API natively, so `app.test.js` runs unchanged:
+`app.test.js` uses Node's `node:test` API, which Bun runs natively:
 
 ```bash
 cd html-to-image && bun test app.test.js

@@ -1,5 +1,6 @@
 import { NodeOAuthClient } from "@atproto/oauth-client-node";
 
+import { postgresRequestLock } from "./request-lock";
 import { SessionStore, StateStore } from "./storage";
 
 import type { Database } from "#/database/db";
@@ -37,6 +38,7 @@ export const createClient = async (db: Database) => {
         },
         stateStore: new StateStore(db),
         sessionStore: new SessionStore(db),
+        requestLock: env.POSTGRESQL_URL ? postgresRequestLock(db) : undefined,
       })
   );
 };
