@@ -17,6 +17,7 @@ import {
 } from "#/services/render-service";
 import { clearSession } from "./session-middleware";
 import { initializeAgentFromHonoSession } from "./session-agent-hono";
+import { fitsQuestionRecord } from "../lib/question-length";
 import { notAuthenticated, sessionDid, validateJson } from "./route-helpers";
 
 import type { AppContext } from "#/index";
@@ -24,7 +25,7 @@ import type { AppContext } from "#/index";
 /** The key expired, was lost to a deploy, or has already been posted with. */
 const NO_READY_RENDER = "That question image is no longer available.";
 
-/** The longest `/messages/send` accepts, so the longest a stored question. */
+/** In characters. `/messages/send` counts bytes instead, as the question lexicon does. */
 export const MAX_MESSAGE_LENGTH = 500;
 
 export interface MessageDeps {
@@ -192,7 +193,7 @@ export function createMessageHono(ctx: AppContext, deps: MessageDeps = {}): Hono
     validateJson(
       z.object({
         recipient: z.string().min(1),
-        message: z.string().min(1).max(MAX_MESSAGE_LENGTH),
+        message: z.string().min(1).refine(fitsQuestionRecord),
       })
     ),
     async (c) => {

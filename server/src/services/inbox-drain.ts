@@ -7,6 +7,7 @@ import {
   listLegacyRecords,
   type LegacyRecordEntry,
 } from "../lib/legacy-records";
+import { shortenToQuestionRecord } from "../lib/question-length";
 import { validateRecord } from "../lexicon/types/app/navyfragen/message";
 import type { DrainMarker } from "./inbox-drain-marker";
 import type { InboxStore, Question } from "./inbox-store";
@@ -46,10 +47,12 @@ function firstPerTid(questions: Question[]): Question[] {
  * their first drain only, their table rows. Originals are deleted only after
  * every write has landed, and `tid` is the key throughout, so a failed run is
  * safe to repeat on the next login. The user is marked drained once every write
- * has landed, which is what lets reads switch to the space.
+ * has landed, which is what lets reads switch to the space. A table row too long
+ * for the space is shortened there, because one rejected write fails every drain.
  * @see [inbox-drain.test.ts](../tests/inbox-drain.test.ts) — "marks the user
  * drained once the writes land", "does not mark the user drained when a write
- * fails", and "backfills the table on the first drain only".
+ * fails", "backfills the table on the first drain only" and "shortens a table
+ * row too long for the space instead of failing the drain".
  */
 export class InboxDrain {
   constructor(
@@ -65,11 +68,15 @@ export class InboxDrain {
     const valid = legacy.filter((r) => validateRecord(r.value).success);
     const skipped = legacy.filter((r) => !valid.includes(r)).map((r) => r.rkey);
     const fromTable = (await this.marker.isDrained(userDid)) ? [] : await this.table.list(userDid);
+    const backfill = fromTable.map((q) => ({
+      ...q,
+      message: shortenToQuestionRecord(q.message),
+    }));
     const queued = (await this.queue?.list(userDid)) ?? [];
 
     await this.writeInBatches(
       userDid,
-      firstPerTid([...fromTable, ...valid.map(asQuestion), ...queued])
+      firstPerTid([...backfill, ...valid.map(asQuestion), ...queued])
     );
     await this.marker.markDrained(userDid);
     const deleteErrors = [
