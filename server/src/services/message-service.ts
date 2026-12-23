@@ -17,6 +17,7 @@ import { KyselyDrainMarker, type DrainMarker } from "./inbox-drain-marker";
 import { withRetry } from "../lib/retry";
 import { ids } from "../lexicon/lexicons";
 import { validateRecord } from "../lexicon/types/app/navyfragen/message";
+import { fromDbBoolean } from "../lib/db-boolean";
 import { imageGenerator } from "../lib/image-generator";
 import { readImageTheme } from "./image-theme";
 import { KyselyInboxStore, type InboxStore, type Message } from "./inbox-store";
@@ -376,9 +377,12 @@ export class MessageService {
 
   /**
    * Records are filed under the syncing user, never the recipient they name.
+   * The table's `tid` is unique across recipients and a conflicting insert does
+   * nothing, so each import is read back before it counts.
    * @see [message-service.test.ts](../tests/message-service.test.ts) —
    * "moveLegacyRecordsToInbox files a record naming another recipient under the
-   * syncing user".
+   * syncing user" and "moveLegacyRecordsToInbox keeps a record whose tid another
+   * recipient holds".
    */
   private async importMissing(
     userDid: string,
@@ -395,6 +399,9 @@ export class MessageService {
         await this.inbox.putIgnoringDuplicates(userDid, [
           { tid: record.rkey, message: record.value.message, createdAt: record.value.createdAt },
         ]);
+        if (!(await this.inbox.find(userDid, record.rkey))) {
+          throw new Error("Another inbox already holds this tid");
+        }
         outcome.count++;
       } catch (err: unknown) {
         outcome.errors.push({
@@ -406,33 +413,57 @@ export class MessageService {
     return outcome;
   }
 
+  private async turnedPdsSyncOff(userDid: string): Promise<boolean> {
+    const row = await this.db
+      .selectFrom("user_settings")
+      .select("pdsSyncEnabled")
+      .where("did", "=", userDid)
+      .executeTakeFirst();
+    return !fromDbBoolean(row?.pdsSyncEnabled, true);
+  }
+
   /**
    * The fallback for a user without an inbox space: their public
    * `app.navyfragen.message` records move into the inbox and are deleted from
    * the PDS. A record that failed to import stays on the PDS for the next
-   * sign-in, and so does one that fails validation. A drained user is left to
-   * the space drain, which moves the same records into the space.
+   * sign-in. So does one that fails validation: a space rejects it too, so
+   * importing it would block the user's later drain. For a user who had turned
+   * sync off, a record the inbox lacks is a question they deleted, so it is not
+   * imported. A drained user is left to the space drain, which moves the same
+   * records into the space.
    * @see [message-service.test.ts](../tests/message-service.test.ts) —
-   * "moveLegacyRecordsToInbox keeps a record whose import failed" and
-   * "moveLegacyRecordsToInbox leaves the PDS alone for a drained user".
+   * "moveLegacyRecordsToInbox keeps a record whose import failed",
+   * "moveLegacyRecordsToInbox keeps and reports a record that fails validation",
+   * "moveLegacyRecordsToInbox does not bring back a question deleted with sync
+   * off" and "moveLegacyRecordsToInbox leaves the PDS alone for a drained user".
    */
   async moveLegacyRecordsToInbox(userDid: string, agent: Agent): Promise<LegacyMoveOutcome> {
     try {
       if (await this.drained.isDrained(userDid)) {
         return { imported: 0, deleted: 0, errors: [] };
       }
-      const valid = (await listLegacyRecords(userDid, agent, this.logger)).filter(
-        (r) => validateRecord(r.value).success
-      );
-      const imported = await this.importMissing(userDid, valid, await this.inbox.list(userDid));
+      const legacy = await listLegacyRecords(userDid, agent, this.logger);
+      const valid = legacy.filter((r) => validateRecord(r.value).success);
+      const skipped = legacy
+        .filter((r) => !valid.includes(r))
+        .map(({ rkey }) => ({ rkey, error: "Record does not match the lexicon" }));
+      const imported = (await this.turnedPdsSyncOff(userDid))
+        ? { count: 0, errors: [] }
+        : await this.importMissing(userDid, valid, await this.inbox.list(userDid));
       const failedImports = new Set(imported.errors.map((e) => e.rkey));
       const inInbox = valid.filter((r) => !failedImports.has(r.rkey));
       const deleteErrors = await deleteLegacyRecords(inInbox, userDid, agent);
-      const errors = [...imported.errors, ...deleteErrors];
+      const errors = [...skipped, ...imported.errors, ...deleteErrors];
       const deleted = inInbox.length - deleteErrors.length;
 
       this.logger.info(
-        { did: userDid, imported: imported.count, deleted, errorCount: errors.length },
+        {
+          did: userDid,
+          imported: imported.count,
+          deleted,
+          skipped: skipped.map((r) => r.rkey),
+          errorCount: errors.length,
+        },
         "Legacy PDS records moved to the inbox"
       );
       return { imported: imported.count, deleted, errors };

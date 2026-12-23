@@ -1,5 +1,4 @@
 /* v8 ignore start */
-import { Agent } from "@atproto/api";
 import { Logger } from "pino";
 
 import type { Database } from "../database/db";
@@ -149,6 +148,7 @@ export class SettingsService {
   ): Promise<UserSettings | undefined> {
     try {
       const existingSettings = await this.getUserSettings(userDid);
+      const columns = toSettingsColumns(updates);
 
       if (!existingSettings) {
         await this.db
@@ -156,14 +156,14 @@ export class SettingsService {
           .values({
             did: userDid,
             ...SETTINGS_DEFAULTS,
-            ...toSettingsColumns(updates),
+            ...columns,
             createdAt: new Date().toISOString(),
           })
           .execute();
-      } else {
+      } else if (Object.keys(columns).length > 0) {
         await this.db
           .updateTable("user_settings")
-          .set(toSettingsColumns(updates))
+          .set(columns)
           .where("did", "=", userDid)
           .execute();
       }

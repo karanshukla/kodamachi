@@ -23,6 +23,7 @@ describe("MessageService", () => {
   let mockSelectBuilder: any;
   let mockInsertBuilder: any;
   let mockDeleteBuilder: any;
+  let pdsSyncEnabled: number;
 
   function makeLoggerMock(): Logger {
     return {
@@ -95,6 +96,7 @@ describe("MessageService", () => {
     mockInsertBuilder = makeInsertBuilder();
     mockDeleteBuilder = makeDeleteBuilder();
     lastInsertValues = undefined;
+    pdsSyncEnabled = 1;
     mockDb = {
       selectFrom: mock((table: string) => {
         if (table === "user_settings") {
@@ -104,6 +106,7 @@ describe("MessageService", () => {
             imageTheme: "ocean-breeze",
             inboxEnabled: 1,
             profanityFilterEnabled: 0,
+            pdsSyncEnabled,
             customPrompt: null,
             profileCardTheme: null,
             touchpointLocale: null,
@@ -629,12 +632,55 @@ describe("MessageService", () => {
       assert.deepStrictEqual(deletedRkeys(), []);
     });
 
-    test("moveLegacyRecordsToInbox keeps a record that fails validation", async () => {
-      onPds(legacy("bad", { message: 42 }), legacy("good"));
+    test("moveLegacyRecordsToInbox keeps a record whose tid another recipient holds", async () => {
+      store.putIgnoringDuplicates = async () => {};
+      onPds(legacy("a"));
 
       const result = await service.moveLegacyRecordsToInbox("did:foo", mockAgent);
 
-      assert.deepStrictEqual(result, { imported: 1, deleted: 1, errors: [] });
+      assert.deepStrictEqual(result, {
+        imported: 0,
+        deleted: 0,
+        errors: [{ rkey: "a", error: "Another inbox already holds this tid" }],
+      });
+      assert.deepStrictEqual(deletedRkeys(), []);
+    });
+
+    test("moveLegacyRecordsToInbox does not bring back a question deleted with sync off", async () => {
+      pdsSyncEnabled = 0;
+      store.seed("did:foo", { tid: "kept", message: "hi", createdAt: "now" });
+      onPds(legacy("kept"), legacy("deleted"));
+
+      const result = await service.moveLegacyRecordsToInbox("did:foo", mockAgent);
+
+      assert.deepStrictEqual(result, { imported: 0, deleted: 2, errors: [] });
+      assert.deepStrictEqual(store.tids("did:foo"), ["kept"]);
+      assert.deepStrictEqual(deletedRkeys(), ["kept", "deleted"]);
+    });
+
+    test("moveLegacyRecordsToInbox fails when the inbox cannot be read", async () => {
+      store.failing = true;
+      onPds(legacy("a"));
+
+      await assert.rejects(
+        () => service.moveLegacyRecordsToInbox("did:foo", mockAgent),
+        /Failed to move legacy PDS records/
+      );
+      assert.deepStrictEqual(deletedRkeys(), []);
+    });
+
+    test("moveLegacyRecordsToInbox keeps and reports a record that fails validation", async () => {
+      // 170 characters, but 510 bytes: the lexicon counts bytes.
+      onPds(legacy("bad", { message: "質".repeat(170) }), legacy("good"));
+
+      const result = await service.moveLegacyRecordsToInbox("did:foo", mockAgent);
+
+      assert.deepStrictEqual(result, {
+        imported: 1,
+        deleted: 1,
+        errors: [{ rkey: "bad", error: "Record does not match the lexicon" }],
+      });
+      assert.deepStrictEqual(store.tids("did:foo"), ["good"]);
       assert.deepStrictEqual(deletedRkeys(), ["good"]);
     });
 

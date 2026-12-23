@@ -258,6 +258,16 @@ describe("SettingsService", () => {
       assert.strictEqual(lastSetArg.openProfilesInApp, 0);
     });
 
+    it("writes nothing when no known field is supplied", async () => {
+      const row = { did: "user123", inboxEnabled: 1 } as UserSettings;
+      executeTakeFirstQueue.push(row, row);
+
+      const result = await settingsService.updateSettings("user123", { inboxEnabled: undefined });
+
+      assert.deepStrictEqual(result, row);
+      assert.strictEqual(mockDb.updateTable.mock.calls.length, 0);
+    });
+
     it("should update only the provided fields on an existing row (partial update)", async () => {
       executeTakeFirstQueue.push({
         did: "user123",

@@ -14,11 +14,9 @@ import {
   Tooltip,
 } from "@mantine/core";
 import { IconBrandGithub, IconButterfly, IconClipboard, IconShare } from "@tabler/icons-react";
-import React from "react";
 import { Link } from "react-router";
 
 import { useSession } from "../api/authService";
-import { useSyncMessages } from "../api/messageService";
 import { Mascot } from "../components/Mascot";
 import { ShortcutList, type Shortcut } from "../components/ShortcutList";
 import { APP_DOMAIN, APP_NAME, SOURCE_URL } from "../lib/brand";
@@ -59,15 +57,7 @@ export default function Home() {
   const messages = useTranslations();
   usePageTitle();
   const { data: sessionData, isLoading } = useSession();
-  const syncMessagesMutation = useSyncMessages();
   const isLoggedIn = !!sessionData?.isLoggedIn;
-
-  React.useEffect(() => {
-    if (sessionData?.did) {
-      syncMessagesMutation.mutate();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionData?.did]);
 
   return (
     <>

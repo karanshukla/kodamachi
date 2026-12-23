@@ -152,12 +152,11 @@ describe("Settings (Hono)", () => {
       const res = await app.request("/settings", {
         method: "POST",
         headers: jsonHeaders(headers),
-        body: JSON.stringify({ pdsSyncEnabled: true, inboxEnabled: false }),
+        body: JSON.stringify({ pdsSyncEnabled: false }),
       });
       assert.strictEqual(res.status, 200);
       const passed = service.updateSettings.mock.calls[0][1];
       assert.ok(!("pdsSyncEnabled" in passed));
-      assert.strictEqual(passed.inboxEnabled, false);
     });
 
     test("passes only provided fields through to the service (partial update)", async () => {
