@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from "react";
 import { Link, Route, Routes } from "react-router";
 
 import { useSession, useSwitchAccount } from "./api/authService";
+import { useSyncMessages } from "./api/messageService";
 import { AppHeader } from "./components/AppHeader";
 import { Mascot } from "./components/Mascot";
 import { BouncingLogos } from "./components/BouncingLogos";
@@ -28,7 +29,9 @@ export function AppLayout() {
 
   const navbarRef = useRef<HTMLDivElement>(null);
   const burgerRef = useRef<HTMLButtonElement>(null);
+  const { data: session } = useSession();
   const { mutate: switchAccount } = useSwitchAccount();
+  const { mutate: syncMessages } = useSyncMessages();
   const t = useTranslations();
 
   useEffect(() => {
@@ -52,6 +55,10 @@ export function AppLayout() {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (session?.did) syncMessages();
+  }, [session?.did, syncMessages]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {

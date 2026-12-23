@@ -483,7 +483,7 @@ describe("Messages page — composing and posting a reply", () => {
     });
     setupMocks();
     mockUseUserSettings.mockReturnValue({
-      data: { pdsSyncEnabled: false, imageTheme: "default", defaultClient: "deer" },
+      data: { imageTheme: "default", defaultClient: "deer" },
       isLoading: false,
     } as any);
     mockUseRespondToMessage.mockReturnValue({

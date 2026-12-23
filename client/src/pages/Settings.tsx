@@ -1,4 +1,4 @@
-import { Alert, Button, Grid, Select, Skeleton, Title } from "@mantine/core";
+import { Alert, Button, Grid, Select, Skeleton, Switch, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconExternalLink, IconTrash } from "@tabler/icons-react";
 import { useState } from "react";
@@ -17,7 +17,6 @@ import { ConfirmationModal } from "../components/ConfirmationModal";
 import { PushNotificationsCard } from "../components/PushNotificationsCard";
 import { AccountOverview, type Stat } from "../components/settings/AccountOverview";
 import { SettingsCard } from "../components/SettingsCard";
-import { SettingsToggle } from "../components/SettingsToggle";
 import { APP_DOMAIN, APP_NAME } from "../lib/brand";
 import { FEED_RKEY } from "../lib/contracts";
 import { useLocale, useTranslations } from "../lib/i18n";
@@ -69,28 +68,10 @@ export default function Settings() {
     </Alert>
   );
 
-  const pdsSyncControl = settingsLoading ? (
-    <Skeleton height={22} width={38} radius="xl" />
-  ) : settingsError ? null : (
-    <SettingsToggle
-      label={messages.settingsPage.pdsSync}
-      checked={Boolean(userSettings?.pdsSyncEnabled)}
-      saving={updateSettings.isSaving("pdsSyncEnabled")}
-      onChange={(checked) => {
-        updateSettings.save({ pdsSyncEnabled: checked });
-      }}
-    />
-  );
-
   const stats: Stat[] = [
     {
       value: userStats?.messageCount != null ? formatNumber(userStats.messageCount) : "—",
       label: messages.settingsPage.messagesInInbox,
-      size: "large",
-    },
-    {
-      value: pdsInfo?.recordCount != null ? formatNumber(pdsInfo.recordCount) : "—",
-      label: messages.settingsPage.answersOnPds,
       size: "large",
     },
     {
@@ -129,10 +110,16 @@ export default function Settings() {
           <SettingsCard
             title={messages.settingsPage.pdsSync}
             description={messages.settingsPage.pdsSyncDescription(APP_NAME)}
-            control={pdsSyncControl}
-          >
-            {settingsError ? settingsLoadError : null}
-          </SettingsCard>
+            control={
+              <Switch
+                aria-label={messages.settingsPage.pdsSync}
+                checked={false}
+                readOnly
+                disabled
+                size="md"
+              />
+            }
+          />
         </Grid.Col>
 
         <Grid.Col span={CARD_SPAN} style={{ display: "flex" }}>

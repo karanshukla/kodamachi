@@ -16,13 +16,15 @@ two repos: the bot's queue and the recipient's own.
 - **Asking.** Askers are anonymous, so the bot writes each question into its own repo
   in the recipient's space. Writes go to the `message` table too (dual-write, the
   rollback path during the bake). A recipient with no space yet gets the table only.
-- **Signing in.** The client calls `/messages/sync` when Home mounts. For a user whose
+- **Signing in.** The client calls `/messages/sync` when a signed-in user opens the app. For a user whose
   grant includes `space:app.kodamachi.inbox`, it provisions their space (reusing one
   that exists), adds the bot, then drains: the bot's queue, legacy
   `app.navyfragen.message` records, and on the first drain only, their table rows, all
-  into the recipient's own repo. Originals are deleted once every write has landed. This
-  runs whatever the PDS sync setting says, since spaces replace PDS sync. A user without
-  the grant, or whose PDS cannot host the space, falls back to PDS sync if it is on.
+  into the recipient's own repo. Originals are deleted once every write has landed. A user
+  without the grant, or whose PDS cannot host the space, stays on the table: their legacy
+  `app.navyfragen.message` records are imported into it and then deleted from the PDS.
+  PDS sync, which copied questions to those public records, is gone; the
+  `repo:app.navyfragen.message` scope stays so these deletes keep working.
 - **Reading.** Before the first drain, reads come from the table. After it, from the
   space: the recipient's repo plus whatever the bot queued since, each read with its
   own session, so no space credential is needed.

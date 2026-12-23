@@ -71,8 +71,9 @@ Pino (`src/index.ts` → `createLogger()`). Development pipes stdout through
 
 Instrumented: the OAuth flow (login, callback success/failure, session creation,
 token consumption, logout), anonymous message sent, response posted to Bluesky (with
-AT URI), account deletion, PDS sync (with counts), settings changes. All 500-class
-errors across controllers and services carry structured `{ err, did }` fields.
+AT URI), account deletion, legacy PDS records moved to the inbox (with counts), inbox
+drains, settings changes. All 500-class errors across controllers and services carry
+structured `{ err, did }` fields.
 
 ## Typechecking
 

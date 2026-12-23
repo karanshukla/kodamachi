@@ -47,7 +47,7 @@ Every mascot and mark raster (pose sprites, `mark.png`, favicons, app icons,
 
 kodamachi (formerly Navyfragen) lets Bluesky users receive anonymous questions and
 post answers to their feed. Bluesky (AT Protocol) is both the identity provider
-(OAuth) and a secondary data store (PDS sync).
+(OAuth) and, through inbox spaces, a private data store (`docs/spaces-prep.md`).
 
 **NF messages are deliberately not linked to Bluesky posts** — no foreign key, no
 causal link at the data layer. NF messages are ephemeral (centralised storage only

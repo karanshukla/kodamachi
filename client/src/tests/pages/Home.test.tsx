@@ -2,7 +2,6 @@ import { screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 import * as authService from "../../api/authService";
-import * as messageService from "../../api/messageService";
 import { APP_DOMAIN, APP_NAME } from "../../lib/brand";
 import { en } from "../../lib/i18n/en";
 import Home from "../../pages/Home";
@@ -13,20 +12,11 @@ vi.mock("../../api/authService", async (importOriginal) => {
   return { ...actual, useSession: vi.fn() };
 });
 
-vi.mock("../../api/messageService", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../api/messageService")>();
-  return { ...actual, useSyncMessages: vi.fn() };
-});
-
 const mockUseSession = vi.mocked(authService.useSession);
-const mockUseSyncMessages = vi.mocked(messageService.useSyncMessages);
-
-const noopMutation = { mutate: vi.fn(), isPending: false } as any;
 
 describe("Home page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockUseSyncMessages.mockReturnValue(noopMutation);
   });
 
   it("shows skeleton while session is loading", () => {

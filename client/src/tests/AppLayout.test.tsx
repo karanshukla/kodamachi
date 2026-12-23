@@ -5,6 +5,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 // eslint-disable-next-line import/order
 import * as authService from "../api/authService";
+import * as messageService from "../api/messageService";
 
 vi.mock("../api/authService", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../api/authService")>();
@@ -59,6 +60,24 @@ describe("AppLayout", () => {
   it("renders without crashing", () => {
     const { container } = renderWithProviders(<AppLayout />);
     expect(container.firstChild).not.toBeNull();
+  });
+
+  it("syncs once for a signed-in user whichever page they open", () => {
+    const mutate = vi.fn();
+    vi.mocked(messageService.useSyncMessages).mockReturnValue({ mutate } as any);
+    mockUseSession.mockReturnValue({
+      data: { isLoggedIn: true, profile: { handle: "user.bsky.social" }, did: "did:example:123" },
+      isLoading: false,
+    } as any);
+    renderWithProviders(<AppLayout />, { route: "/privacy" });
+    expect(mutate).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not sync for a signed-out visitor", () => {
+    const mutate = vi.fn();
+    vi.mocked(messageService.useSyncMessages).mockReturnValue({ mutate } as any);
+    renderWithProviders(<AppLayout />, { route: "/" });
+    expect(mutate).not.toHaveBeenCalled();
   });
 
   it("renders the navigation sidebar", () => {

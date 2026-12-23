@@ -133,7 +133,7 @@ export function setupMocks(messages = MESSAGES) {
   mockUseRespondToMessage.mockReturnValue(noopMutation);
   mockUseAddExampleMessages.mockReturnValue(noopMutation);
   mockUseUserSettings.mockReturnValue({
-    data: { pdsSyncEnabled: false, imageTheme: "default" },
+    data: { imageTheme: "default" },
     isLoading: false,
   } as any);
   mockUseUpdateUserSettings.mockReturnValue(noopMutation);

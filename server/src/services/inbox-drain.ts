@@ -2,9 +2,12 @@ import type { Agent } from "@atproto/api";
 import type { Logger } from "pino";
 
 import { errorMessage } from "../lib/errors";
-import { listLegacyRecords, type LegacyRecordEntry } from "../lib/legacy-records";
+import {
+  deleteLegacyRecords,
+  listLegacyRecords,
+  type LegacyRecordEntry,
+} from "../lib/legacy-records";
 import { shortenToQuestionRecord } from "../lib/question-length";
-import { ids } from "../lexicon/lexicons";
 import { validateRecord } from "../lexicon/types/app/navyfragen/message";
 import type { DrainMarker } from "./inbox-drain-marker";
 import type { InboxStore, Question } from "./inbox-store";
@@ -77,7 +80,7 @@ export class InboxDrain {
     );
     await this.marker.markDrained(userDid);
     const deleteErrors = [
-      ...(await this.deleteOriginals(valid, userDid, agent)),
+      ...(await deleteLegacyRecords(valid, userDid, agent)),
       ...(await this.dequeue(queued, userDid)),
     ];
 
@@ -117,26 +120,6 @@ export class InboxDrain {
         await this.queue?.remove(userDid, tid);
       } catch (err) {
         errors.push({ rkey: tid, error: errorMessage(err) || "Unknown error during queue delete" });
-      }
-    }
-    return errors;
-  }
-
-  private async deleteOriginals(
-    records: LegacyRecordEntry[],
-    userDid: string,
-    agent: Agent
-  ): Promise<DrainOutcome["deleteErrors"]> {
-    const errors: DrainOutcome["deleteErrors"] = [];
-    for (const { rkey } of records) {
-      try {
-        await agent.com.atproto.repo.deleteRecord({
-          repo: userDid,
-          collection: ids.AppNavyfragenMessage,
-          rkey,
-        });
-      } catch (err) {
-        errors.push({ rkey, error: errorMessage(err) || "Unknown error during PDS delete" });
       }
     }
     return errors;

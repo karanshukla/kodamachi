@@ -1,16 +1,12 @@
 /* v8 ignore start */
-import { Agent } from "@atproto/api";
 import { Logger } from "pino";
 
 import type { Database } from "../database/db";
 import type { IdResolver } from "@atproto/identity";
-import { LEXICON_NSID } from "../lib/contracts";
 import { toDbBoolean } from "../lib/db-boolean";
-import { withRetry } from "../lib/retry";
 
 export interface UserSettings {
   did: string;
-  pdsSyncEnabled: number;
   imageTheme: string;
   inboxEnabled: number;
   profanityFilterEnabled: number;
@@ -26,14 +22,7 @@ export interface UserSettings {
 
 const USE_APP_DEFAULT = null;
 
-/** `com.atproto.repo.listRecords` per-page maximum. */
-const PDS_PAGE_SIZE = 100;
-
-/** Caps the count at a number worth showing rather than paging a whole repo. */
-const MAX_PDS_PAGES_COUNTED = 10;
-
 const SETTINGS_DEFAULTS = {
-  pdsSyncEnabled: toDbBoolean(true),
   imageTheme: "default",
   inboxEnabled: toDbBoolean(true),
   profanityFilterEnabled: toDbBoolean(false),
@@ -46,17 +35,7 @@ const SETTINGS_DEFAULTS = {
   atmosphereLinksEnabled: toDbBoolean(true),
 } satisfies Omit<UserSettings, "did" | "createdAt">;
 
-/**
- * @see [settings-service.test.ts](../tests/settings-service.test.ts) — pins that
- * a row created by a partial update leaves PDS sync off, unlike first-run.
- */
-const SETTINGS_DEFAULTS_WITH_SYNC_OPT_IN = {
-  ...SETTINGS_DEFAULTS,
-  pdsSyncEnabled: toDbBoolean(false),
-};
-
 export interface UpdatableSettings {
-  pdsSyncEnabled?: boolean;
   imageTheme?: string;
   inboxEnabled?: boolean;
   profanityFilterEnabled?: boolean;
@@ -70,7 +49,6 @@ export interface UpdatableSettings {
 }
 
 const BOOLEAN_SETTINGS = [
-  "pdsSyncEnabled",
   "inboxEnabled",
   "profanityFilterEnabled",
   "openProfilesInApp",
@@ -154,44 +132,14 @@ export class SettingsService {
     }
   }
 
-  async getPdsInfo(
-    userDid: string,
-    agent: Agent,
-    idResolver: IdResolver
-  ): Promise<{ pdsUrl: string | null; recordCount: number }> {
-    let pdsUrl: string | null = null;
+  async getPdsInfo(userDid: string, idResolver: IdResolver): Promise<{ pdsUrl: string | null }> {
     try {
       const atprotoData = await idResolver.did.resolveAtprotoData(userDid);
-      pdsUrl = atprotoData?.pds ?? null;
+      return { pdsUrl: atprotoData?.pds ?? null };
     } catch (err) {
       this.logger.warn({ err, did: userDid }, "Failed to resolve PDS URL from DID document");
+      return { pdsUrl: null };
     }
-
-    let recordCount = 0;
-    try {
-      let cursor: string | undefined;
-      for (let pageNumber = 0; pageNumber < MAX_PDS_PAGES_COUNTED; pageNumber++) {
-        const page = await withRetry(
-          () =>
-            agent.com.atproto.repo.listRecords({
-              repo: userDid,
-              collection: LEXICON_NSID,
-              limit: PDS_PAGE_SIZE,
-              cursor,
-            }),
-          this.logger,
-          { did: userDid, op: "listRecords" }
-        );
-        if (!page.success) break;
-        recordCount += page.data.records.length;
-        cursor = page.data.cursor;
-        if (!cursor) break;
-      }
-    } catch (err) {
-      this.logger.warn({ err, did: userDid }, "Failed to count PDS records");
-    }
-
-    return { pdsUrl, recordCount };
   }
 
   async updateSettings(
@@ -200,21 +148,22 @@ export class SettingsService {
   ): Promise<UserSettings | undefined> {
     try {
       const existingSettings = await this.getUserSettings(userDid);
+      const columns = toSettingsColumns(updates);
 
       if (!existingSettings) {
         await this.db
           .insertInto("user_settings")
           .values({
             did: userDid,
-            ...SETTINGS_DEFAULTS_WITH_SYNC_OPT_IN,
-            ...toSettingsColumns(updates),
+            ...SETTINGS_DEFAULTS,
+            ...columns,
             createdAt: new Date().toISOString(),
           })
           .execute();
-      } else {
+      } else if (Object.keys(columns).length > 0) {
         await this.db
           .updateTable("user_settings")
-          .set(toSettingsColumns(updates))
+          .set(columns)
           .where("did", "=", userDid)
           .execute();
       }
