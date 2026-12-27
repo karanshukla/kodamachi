@@ -33,7 +33,7 @@ if (isBunVersionBelowFloor(process.versions.bun)) {
 
 /**
  * Rethrows the unpatched-install failure with guidance. Wrap OAuth client
- * construction: `unicastFetchWrap` first throws there (Bun has no
+ * construction: `createSafeFetch` first throws there (Bun has no
  * `process.versions.undici`), with no earlier tell above the floor.
  */
 export function withFetchNodePatchDiagnostic<T>(create: () => T): T {

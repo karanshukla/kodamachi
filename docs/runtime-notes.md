@@ -74,25 +74,19 @@ outside the workspace. The repo root deliberately has no such setting, because
   It fails loudly on the first import, not silently. `@types/bun` pins `1.4.0`, which
   is the newest DefinitelyTyped publish; the types lag the runtime by a patch and
   there is no `1.4.1` to move to.
-- The `unicastFetchWrap` SSRF guard requires `process.versions.undici`, which Bun does
-  not expose at all (still `undefined` on 1.4.1), so it is resolved by a **patched
-  `@atproto-labs/fetch-node`** — see
-  `patches/@atproto-labs%2Ffetch-node@0.3.7.patch`, applied via `patchedDependencies`
-  in the root `package.json`. The patch gives `unicastFetchWrap` a Bun branch.
-  It used to also lazy-import `undici_v8`, because 8.x's `CacheStorage` ctor threw
-  `webidl.util.markAsUncloneable is not a function` at module load under Bun. Bun 1.4
-  implements `node:worker_threads.markAsUncloneable`, so that half was dropped and the
-  static import is back. **The Bun branch still enforces
-  the unicast rules**: it runs the package's own `unicastLookup` before the request,
-  so a handle resolving to a loopback/private/link-local address is rejected exactly
-  as on Node. Do not reduce it to the literal-IP check — `isUnicastIpHostname`
+- `@atproto-labs/fetch-node`'s SSRF guard requires `process.versions.undici`, which Bun
+  does not expose, so it is resolved by a **patch**:
+  `patches/@atproto-labs%2Ffetch-node@0.7.0.patch`, applied via `patchedDependencies` in
+  the root `package.json`. Upstream enforces its rules in an undici dispatcher, which sees
+  every redirect hop; Bun's `fetch` has none, so the patch adds `dist/bun.js`, which
+  follows redirects itself and checks each hop (HTTP(S) only, the caller's url policy,
+  then the resolved addresses) before sending it. OAuth sessions send access tokens
+  through this fetch, so it also has to drop `Authorization` and cookies on a hop to
+  another origin. **Do not reduce it to the literal-IP check**: `isUnicastIpHostname`
   returns `undefined` for a DNS name, so on its own it lets
   `http://internal.example.com/` straight through, and handle resolution fetches
-  user-supplied hostnames. The branch also rejects non-HTTP(S) schemes, which the Node
-  path got for free from undici: every unicast check keys on `url.hostname`, which is
-  `""` for `file:`, and Bun's `fetch` reads `file:` URLs where Node's refuses them.
-  The one gap versus the old Node path: the check runs before the connection rather
-  than on the socket, so DNS rebinding between check and connect is not caught.
+  user-supplied hostnames. `server/src/tests/fetch-node-bun-patch.test.ts` pins all of
+  this; the gaps versus Node are in `docs/testing-notes.md`.
 - **Never call `dns.setServers()` unconditionally.** Under Node it only rebinds the
   `dns.resolve*` family and leaves `dns.lookup` on getaddrinfo; Bun 1.3.x steered
   `dns.lookup` too, so the process forgot every name the system resolver owned,

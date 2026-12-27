@@ -120,6 +120,6 @@ until an announced cutoff.
   encryption: PDSes and authorized apps can read the data.
 - A PDS that predates spaces passes `space:` scopes through without rejecting the
   authorization, so requesting the scope does not break sign-in for its users.
-- `SpaceReader` and `SpaceClient` use the `fetch` they are given for hosts other than
-  the user's PDS. Ours is the patched `safeFetchWrap` (#286), with XRPC's redirect mode
-  forced to `error`, since `safeFetchWrap` refuses `follow`, the lex-rpc default.
+- `SpaceReader` and `SpaceClient` use the `safeFetch` they are given for hosts other than
+  the user's PDS, and throw without one. Ours is the patched `createSafeFetch` (#286),
+  with XRPC's redirect mode forced to `error` in place of `follow`, the lex-rpc default.
