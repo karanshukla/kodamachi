@@ -1,0 +1,192 @@
+diff --git a/dist/bun.js b/dist/bun.js
+new file mode 100644
+index 0000000..cc95d6b
+--- /dev/null
++++ b/dist/bun.js
+@@ -0,0 +1,128 @@
++import { FetchRequestError, asRequest } from '@atproto-labs/fetch';
++import { asDestroyable, isUnicastIpHostname } from './util.js';
++const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
++// Matches the fetch spec's limit.
++const MAX_REDIRECTS = 20;
++const CROSS_ORIGIN_HEADERS = ['authorization', 'proxy-authorization', 'cookie', 'host'];
++const BODY_HEADERS = ['content-encoding', 'content-language', 'content-location', 'content-length', 'content-type'];
++/**
++ * `createDispatcherFetch` for Bun, whose fetch is not undici: there is no
++ * dispatcher to observe redirect hops or to look hostnames up at connect time.
++ * So this follows redirects itself and applies `checkUrl` and `lookup` to every
++ * hop before sending it.
++ *
++ * Weaker than the dispatcher in two ways:
++ * - A name is checked just before the connection, not on the socket, so one that
++ *   changes answers in between (DNS rebinding) gets through.
++ * - The transfer guards need undici's handlers. Their defaults are not applied,
++ *   and asking for one throws. `createSafeFetch`'s `timeout` still bounds the
++ *   whole exchange.
++ */
++export function createBunFetch({ fetch, checkUrl, lookup, ...transferGuards }) {
++    for (const [name, value] of Object.entries(transferGuards)) {
++        if (value !== undefined && value !== false) {
++            throw new TypeError(`${name} cannot be enforced on Bun`);
++        }
++    }
++    let destroyed = false;
++    const checkHop = async (url, signal) => {
++        if (destroyed)
++            throw fetchFailed(new Error('The fetch was destroyed'));
++        const reason = urlRejection(url, checkUrl);
++        if (reason)
++            throw fetchFailed(new Error(`Blocked by url policy (${url.origin}): ${reason}`));
++        // Literal IPs have nothing to resolve, and checkUrl has judged them.
++        if (lookup && isUnicastIpHostname(url.hostname) === undefined) {
++            await checkLookup(lookup, url.hostname, signal);
++        }
++    };
++    const bunFetch = async function (input, init) {
++        const request = asRequest(input, init);
++        try {
++            if (init?.dispatcher != null) {
++                throw fetchFailed(new FetchRequestError(request, 500, 'SSRF protection cannot be used with a custom request dispatcher'));
++            }
++            await checkHop(new URL(request.url), request.signal);
++        }
++        catch (err) {
++            await request.body?.cancel();
++            throw err;
++        }
++        if (request.redirect !== 'follow')
++            return fetch.call(this, request);
++        const { signal } = request;
++        let { url, method } = request;
++        const headers = new Headers(request.headers);
++        // Buffered so that a 307 or 308 can send it again.
++        let body = request.body ? await request.arrayBuffer() : undefined;
++        for (let hops = 0;; hops++) {
++            const response = await fetch.call(this, new Request(url, { method, headers, body, signal, redirect: 'manual' }));
++            const location = REDIRECT_STATUSES.has(response.status) ? response.headers.get('location') : null;
++            if (location === null) {
++                // oauth-client tells by this whether a 401 came from the PDS.
++                if (hops > 0)
++                    Object.defineProperty(response, 'redirected', { value: true });
++                return response;
++            }
++            await response.body?.cancel();
++            if (hops === MAX_REDIRECTS)
++                throw fetchFailed(new Error('redirect count exceeded'));
++            const from = new URL(url);
++            const to = parseLocation(location, from);
++            await checkHop(to, signal);
++            if (becomesGet(response.status, method)) {
++                method = 'GET';
++                body = undefined;
++                BODY_HEADERS.forEach((name) => headers.delete(name));
++            }
++            if (to.origin !== from.origin) {
++                CROSS_ORIGIN_HEADERS.forEach((name) => headers.delete(name));
++            }
++            url = to.href;
++        }
++    };
++    // Refuses new requests only: those in flight run to their own timeout.
++    return asDestroyable(bunFetch, async () => {
++        destroyed = true;
++    });
++}
++function urlRejection(url, checkUrl) {
++    // Bun's fetch reads file: and other schemes that have no hostname to check.
++    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
++        return `Forbidden protocol "${url.protocol}"`;
++    }
++    // The origin alone, as the dispatcher passes it.
++    return checkUrl?.(new URL(url.origin));
++}
++function checkLookup(lookup, hostname, signal) {
++    return new Promise((resolve, reject) => {
++        signal.throwIfAborted();
++        const onAbort = () => reject(signal.reason);
++        signal.addEventListener('abort', onAbort, { once: true });
++        lookup(hostname, { all: true }, (err) => {
++            signal.removeEventListener('abort', onAbort);
++            if (err)
++                reject(fetchFailed(err));
++            else
++                resolve();
++        });
++    });
++}
++function parseLocation(location, base) {
++    try {
++        return new URL(location, base);
++    }
++    catch (cause) {
++        throw fetchFailed(cause);
++    }
++}
++/** The fetch spec's method rewrite. */
++function becomesGet(status, method) {
++    return status === 303
++        ? method !== 'GET' && method !== 'HEAD'
++        : (status === 301 || status === 302) && method === 'POST';
++}
++/** Shaped like undici's, whose `cause` the callers read. */
++function fetchFailed(cause) {
++    return new TypeError('fetch failed', { cause });
++}
+diff --git a/dist/dispatch.js b/dist/dispatch.js
+index 84b14d2..ae17e5c 100644
+--- a/dist/dispatch.js
++++ b/dist/dispatch.js
+@@ -2,6 +2,7 @@ import { Agent as Undici6Agent } from 'undici_v6'; // NodeJS 22
+ import { Agent as Undici7Agent } from 'undici_v7'; // NodeJS 24
+ import { Agent as Undici8Agent } from 'undici_v8'; // NodeJS 26
+ import { FetchRequestError, asRequest, } from '@atproto-labs/fetch';
++import { createBunFetch } from './bun.js';
+ import { transferGuardInterceptor, } from './transfer-guard.js';
+ import { asDestroyable, compareVersions, parseVersion } from './util.js';
+ /**
+@@ -9,6 +10,8 @@ import { asDestroyable, compareVersions, parseVersion } from './util.js';
+  * redirect hop — is dispatched through a guarded undici Agent.
+  */
+ export function createDispatcherFetch({ fetch = globalThis.fetch, ...options } = {}) {
++    if (process.versions.bun)
++        return createBunFetch({ fetch, ...options });
+     const dispatcher = buildDispatcher(options);
+     const wrappedFetch = async function dispatcherFetch(input, init) {
+         if (init != null && 'dispatcher' in init && init.dispatcher != null) {
+diff --git a/dist/unicast.js b/dist/unicast.js
+index 13e9111..7718382 100644
+--- a/dist/unicast.js
++++ b/dist/unicast.js
+@@ -22,7 +22,7 @@ export function checkUnicastPolicy(url) {
+ /**
+  * @see {@link https://owasp.org/Top10/A10_2021-Server-Side_Request_Forgery_%28SSRF%29/}
+  */
+-export function createUnicastFetch({ fetch = globalThis.fetch, lookup = createResolverLookup(), } = {}) {
++export function createUnicastFetch({ fetch = globalThis.fetch, lookup = createDefaultLookup(), } = {}) {
+     const dispatchFetch = createDispatcherFetch({
+         fetch,
+         checkUrl: checkUnicastPolicy,
+@@ -46,6 +46,14 @@ export function createUnicastFetch({ fetch = globalThis.fetch, lookup = createRe
+     };
+     return asDestroyable(wrappedFetch, async () => dispatchFetch.destroy());
+ }
++/**
++ * On Bun the check runs ahead of a fetch that then resolves the name itself,
++ * through the system resolver. `createResolverLookup` skips `/etc/hosts` and
++ * search domains, so it could approve an address that fetch doesn't dial.
++ */
++function createDefaultLookup() {
++    return process.versions.bun ? systemDnsLookup : createResolverLookup();
++}
+ /**
+  * {@link createUnicastLookup} over the system's `dns.lookup`, which hosts users
+  * name are better not resolved with: see {@link createResolverLookup}.
+@@ -62,7 +70,7 @@ export const unicastLookup = createUnicastLookup({
+  * escape as an uncaught exception from an asynchronous callback), and the
+  * family is derived from the address rather than taken from the lookup.
+  */
+-export function createUnicastLookup({ lookup = createResolverLookup(), } = {}) {
++export function createUnicastLookup({ lookup = createDefaultLookup(), } = {}) {
+     return (hostname, options, callback) => {
+         if (isLocalHostname(hostname)) {
+             callback(new Error('Hostname is not a public domain'), []);
