@@ -39,6 +39,7 @@ function signedInShortcuts(messages: Messages): Shortcut[] {
   return [
     { label: messages.common.shortcuts.home, hint: "Alt+H" /* i18n-allow */ },
     { label: messages.common.shortcuts.messages, hint: "Alt+M" /* i18n-allow */ },
+    { label: messages.common.shortcuts.responses, hint: "Alt+A" /* i18n-allow */ },
     { label: messages.common.shortcuts.settings, hint: "Alt+S" /* i18n-allow */ },
     { label: messages.common.shortcuts.focusCycleCards, hint: "Alt+R" /* i18n-allow */ },
     { label: messages.common.shortcuts.navigateCards, hint: "↑ / ↓" /* i18n-allow */ },

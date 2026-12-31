@@ -20,6 +20,7 @@ import {
 } from "../services/inbox-spaces";
 import { KyselyDrainMarker } from "../services/inbox-drain-marker";
 import { spaceOf } from "./helpers/memory-inbox-space-directory";
+import { MemoryAnswerRepos } from "./helpers/memory-answer-repos";
 import { MemoryQuestionRepos } from "./helpers/memory-question-repos";
 
 describe("grantsInboxSpace", () => {
@@ -71,6 +72,7 @@ describe("createInboxSpaces", () => {
   const BOT = "did:plc:bot";
   let db: Database;
   let repos: MemoryQuestionRepos;
+  let answers: MemoryAnswerRepos;
   let scope: string;
   let restored: RecipientSession | undefined;
   let spaceApi: { [K in keyof SpaceApi]: ReturnType<typeof mock<SpaceApi[K]>> };
@@ -88,6 +90,7 @@ describe("createInboxSpaces", () => {
     await migrateToLatest(db);
     await db.insertInto("user_profile").values({ did: ALICE, createdAt: "2026-12-01" }).execute();
     repos = new MemoryQuestionRepos();
+    answers = new MemoryAnswerRepos();
     scope = OAUTH_SCOPE;
     restored = { did: ALICE, fetchHandler: legacyPds, getTokenInfo: async () => ({ scope }) };
     spaceApi = {
@@ -102,6 +105,7 @@ describe("createInboxSpaces", () => {
       restore: async () => restored,
       bot: async () => ({ did: BOT, fetchHandler: async () => new Response() }) as AccountAgent,
       openRepo: repos.open,
+      openAnswers: answers.open,
       spaceApi,
       now: () => clock,
     });
@@ -123,6 +127,19 @@ describe("createInboxSpaces", () => {
     assert.strictEqual(outcome?.backfilled, 1);
     assert.deepStrictEqual(spaceApi.addWriter.mock.calls[0].slice(1), [spaceOf(ALICE), BOT]);
     assert.deepStrictEqual(repos.tids(spaceOf(ALICE), ALICE), ["t1"]);
+  });
+
+  test("keeps a user's answers in their own repo in their space", async () => {
+    await spaces.signIn(ALICE);
+
+    await spaces.answers.record(ALICE, {
+      question: "q",
+      answer: "a",
+      post: `at://${ALICE}/app.bsky.feed.post/3kpost`,
+      createdAt: "2026-12-02T00:00:00.000Z",
+    });
+
+    assert.deepStrictEqual(answers.rkeys(spaceOf(ALICE), ALICE), ["3kpost"]);
   });
 
   test("queues new questions with the bot once the space exists", async () => {

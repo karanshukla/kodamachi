@@ -283,6 +283,22 @@ describe("Navigation", () => {
       expect(screen.getByTestId("location")).toHaveTextContent("/messages");
     });
 
+    it.each([
+      [true, "/responses"],
+      [false, "/"],
+    ])("Alt+A with logged in %s lands on %s", (isLoggedIn, path) => {
+      mockSession({ isLoggedIn });
+      renderWithProviders(
+        <>
+          <Navigation />
+          <LocationDisplay />
+        </>,
+        { route: "/" }
+      );
+      fireEvent.keyDown(document, { key: "A", altKey: true });
+      expect(screen.getByTestId("location").textContent).toBe(path);
+    });
+
     it("Alt+C navigates to customise when logged in", () => {
       mockSession({ isLoggedIn: true });
       renderWithProviders(

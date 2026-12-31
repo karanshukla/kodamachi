@@ -26,12 +26,25 @@ export const en = {
       home: "Home",
       login: "Login",
       messages: "Messages",
+      responses: "Responses",
       settings: "Settings",
       customise: "Customise",
       focusCycleCards: "Focus / cycle cards",
       navigateCards: "Navigate cards",
       closeExpandedCard: "Close expanded card",
     },
+  },
+  responsesPage: {
+    notLoggedInMessage: "Please log in to see your responses.",
+    emptyTitle: "No responses yet",
+    emptyBody: "Questions you answer from now on will be kept here.",
+    unavailableTitle: "Responses aren't available yet",
+    unavailableBody:
+      "They're kept in a private space on your account, and your account server doesn't have one yet.",
+    remove: "Remove response",
+    removeConfirmTitle: "Remove response?",
+    removeConfirmMessage: "This removes it from your history. The post stays up.",
+    removeErrorTitle: "Error removing response",
   },
   messagesPage: {
     themeUpdateErrorTitle: "Error updating theme",
@@ -416,6 +429,8 @@ export const en = {
       MESSAGE_SEND_FAILED: "We couldn't send your message. Please try again.",
       MESSAGE_NOT_FOUND: "We couldn't find that message.",
       MESSAGE_DELETE_FAILED: "We couldn't delete that message. Please try again.",
+      RESPONSES_FETCH_FAILED: "We couldn't load your responses. Please try again.",
+      RESPONSE_REMOVE_FAILED: "We couldn't remove that response. Please try again.",
       BLUESKY_POST_FAILED: "We couldn't post your reply to Bluesky. Please try again.",
       ACCOUNT_DELETE_FAILED: "We couldn't delete your account data. Please try again.",
       RENDER_QUESTION_NOT_IN_INBOX: "That question is no longer in your inbox.",
@@ -434,7 +449,7 @@ export const en = {
   },
   privacyPage: {
     title: "Privacy",
-    updated: "Updated 10 December 2026",
+    updated: "Updated 31 December 2026",
     intro: (appName: string) =>
       `${appName} has no ads, analytics or tracking, and doesn't sell or share your data.`,
     signingIn: {
@@ -450,7 +465,7 @@ export const en = {
     inbox: {
       heading: "Your inbox",
       body: (appName: string) =>
-        `Questions stay in ${appName}'s database until you delete them. If your account server supports spaces, they're also kept in a private space on your Bluesky account.`,
+        `Questions stay in ${appName}'s database until you delete them. If your account server supports spaces, they're also kept in a private space on your Bluesky account, along with the ones you've answered and your answers.`,
     },
     notifications: {
       heading: "Notifications",
@@ -460,7 +475,7 @@ export const en = {
     deleting: {
       heading: "Deleting",
       body: (appName: string) =>
-        `Deleting a question removes it from everywhere ${appName} stored it. Delete my data, in Settings, removes your questions, your settings and the copies on your Bluesky account. Answers you've posted stay on Bluesky until you delete them there.`,
+        `Deleting a question removes it from your inbox everywhere ${appName} stored it. If you answered it, the copy in Responses stays until you remove it there. Delete my data, in Settings, removes your questions, your settings and the copies on your Bluesky account. Answers you've posted stay on Bluesky until you delete them there.`,
     },
     bluesky: {
       heading: "Bluesky",

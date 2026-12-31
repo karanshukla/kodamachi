@@ -1,0 +1,36 @@
+{
+  "lexicon": 1,
+  "id": "app.kodamachi.inbox.answer",
+  "description": "A question the inbox's owner answered, with a link to the post that answered it.",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Keyed by the record key of the answering post.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": ["question", "answer", "post", "createdAt"],
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "post": {
+            "type": "string",
+            "format": "at-uri"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    }
+  }
+}

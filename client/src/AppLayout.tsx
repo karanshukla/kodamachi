@@ -20,6 +20,7 @@ import Messages from "./pages/Messages";
 import OAuthCallback from "./pages/OAuthCallback";
 import Privacy from "./pages/Privacy";
 import PublicProfile from "./pages/PublicProfile";
+import Responses from "./pages/Responses";
 import Settings from "./pages/Settings";
 
 import * as styles from "./AppLayout.styles";
@@ -113,6 +114,7 @@ export function AppLayout() {
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/login" element={<Login />} />
+                <Route path="/responses" element={<Responses />} />
                 <Route path="/customise" element={<Customise />} />
                 <Route path="/messages" element={<Messages />} />
                 <Route path="/profile" element={<PublicProfile />} />

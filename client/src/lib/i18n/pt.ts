@@ -37,12 +37,25 @@ export const pt = {
       home: "Início",
       login: "Entrar",
       messages: "Mensagens",
+      responses: "Respostas",
       settings: "Configurações",
       customise: "Personalizar",
       focusCycleCards: "Focar / percorrer cartões",
       navigateCards: "Navegar entre cartões",
       closeExpandedCard: "Fechar cartão expandido",
     },
+  },
+  responsesPage: {
+    notLoggedInMessage: "Faça login para ver suas respostas.",
+    emptyTitle: "Nenhuma resposta ainda",
+    emptyBody: "As perguntas que você responder a partir de agora ficarão guardadas aqui.",
+    unavailableTitle: "As respostas ainda não estão disponíveis",
+    unavailableBody:
+      "Elas ficam em um espaço privado da sua conta, e o servidor da sua conta ainda não tem um.",
+    remove: "Remover resposta",
+    removeConfirmTitle: "Remover resposta?",
+    removeConfirmMessage: "Ela será removida do seu histórico. O post continua no ar.",
+    removeErrorTitle: "Erro ao remover resposta",
   },
   messagesPage: {
     themeUpdateErrorTitle: "Erro ao atualizar o tema",
@@ -430,6 +443,8 @@ export const pt = {
       MESSAGE_SEND_FAILED: "Não conseguimos enviar sua mensagem. Tente novamente.",
       MESSAGE_NOT_FOUND: "Não encontramos essa mensagem.",
       MESSAGE_DELETE_FAILED: "Não conseguimos excluir essa mensagem. Tente novamente.",
+      RESPONSES_FETCH_FAILED: "Não conseguimos carregar suas respostas. Tente novamente.",
+      RESPONSE_REMOVE_FAILED: "Não conseguimos remover essa resposta. Tente novamente.",
       BLUESKY_POST_FAILED: "Não conseguimos publicar sua resposta no Bluesky. Tente novamente.",
       ACCOUNT_DELETE_FAILED: "Não conseguimos excluir os dados da sua conta. Tente novamente.",
       RENDER_QUESTION_NOT_IN_INBOX: "Essa pergunta não está mais na sua caixa de entrada.",
@@ -449,7 +464,7 @@ export const pt = {
   },
   privacyPage: {
     title: "Privacidade",
-    updated: "Atualizado em 10 de dezembro de 2026",
+    updated: "Atualizado em 31 de dezembro de 2026",
     intro: (appName: string) =>
       `O ${appName} não tem anúncios, análises nem rastreamento, e não vende nem compartilha seus dados.`,
     signingIn: {
@@ -465,7 +480,7 @@ export const pt = {
     inbox: {
       heading: "Sua caixa de entrada",
       body: (appName: string) =>
-        `As perguntas ficam no banco de dados do ${appName} até você apagá-las. Se o servidor da sua conta suportar espaços, elas também ficam em um espaço privado da sua conta Bluesky.`,
+        `As perguntas ficam no banco de dados do ${appName} até você apagá-las. Se o servidor da sua conta suportar espaços, elas também ficam em um espaço privado da sua conta Bluesky, junto com as que você respondeu e as suas respostas.`,
     },
     notifications: {
       heading: "Notificações",
@@ -475,7 +490,7 @@ export const pt = {
     deleting: {
       heading: "Apagar",
       body: (appName: string) =>
-        `Apagar uma pergunta a remove de todos os lugares onde o ${appName} a guardou. "Apagar meus dados", nas Configurações, remove suas perguntas, suas configurações e as cópias na sua conta Bluesky. Respostas que você postou continuam no Bluesky até você apagá-las lá.`,
+        `Apagar uma pergunta a remove da sua caixa de entrada em todos os lugares onde o ${appName} a guardou. Se você a respondeu, a cópia em Respostas fica até você removê-la lá. "Apagar meus dados", nas Configurações, remove suas perguntas, suas configurações e as cópias na sua conta Bluesky. Respostas que você postou continuam no Bluesky até você apagá-las lá.`,
     },
     bluesky: {
       heading: "Bluesky",

@@ -1,6 +1,7 @@
 import { Box, Group, NavLink, Skeleton, Stack, Text } from "@mantine/core";
 import {
   IconAdjustments,
+  IconHistory,
   IconHome,
   IconLogin,
   IconMessage,
@@ -95,6 +96,13 @@ export function Navigation({ onLinkClick }: NavigationProps) {
                   <MessageCountBadge count={unread} />
                 ) : undefined
               }
+            />
+            <NavLink
+              {...linkProps(
+                "/responses",
+                messages.common.shortcuts.responses,
+                <IconHistory size={20} stroke={1.5} />
+              )}
             />
             <NavLink
               {...linkProps(

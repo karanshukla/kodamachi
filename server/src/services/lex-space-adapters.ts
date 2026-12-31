@@ -2,7 +2,7 @@ import { createDidResolver } from "@atproto-labs/did-resolver";
 import { createSafeFetch } from "@atproto-labs/fetch-node";
 import { Client } from "@atproto/lex-client";
 import { PasswordSession } from "@atproto/lex-password-session";
-import type { DatetimeString } from "@atproto/lex-schema";
+import type { AtUriString, DatetimeString } from "@atproto/lex-schema";
 import {
   MemberspacePolicyManager,
   SpaceClient,
@@ -16,7 +16,9 @@ import type { Logger } from "pino";
 
 import { type Database } from "../database/db";
 import * as inbox from "../space-lexicon/app/kodamachi/inbox";
+import * as answer from "../space-lexicon/app/kodamachi/inbox/answer";
 import * as question from "../space-lexicon/app/kodamachi/inbox/question";
+import type { Answer, OpenAnswerRepo } from "./answer-history";
 import { BotSession, createInboxSpaces, type InboxSpaces } from "./inbox-spaces";
 import type { SpaceApi } from "./inbox-space-provisioner";
 import type { Question } from "./inbox-store";
@@ -71,6 +73,35 @@ export function openSpaceQuestionRepo(options: SpaceOptions): OpenQuestionRepo {
   };
 }
 
+export function openSpaceAnswerRepo(options: SpaceOptions): OpenAnswerRepo {
+  return (uri, agent) => {
+    const space = SpaceClient.openSpace(inbox, uri, { ...options, agent });
+    return {
+      async list() {
+        const answers: Answer[] = [];
+        for await (const record of space.listAll(answer.$type)) {
+          if (!record.valid) continue;
+          const { question, answer: text, post, createdAt } = record.value;
+          answers.push({ rkey: record.rkey, question, answer: text, post, createdAt });
+        }
+        return answers;
+      },
+      async put({ rkey, question, answer: text, post, createdAt }) {
+        const value = answer.$build({
+          question,
+          answer: text,
+          post: post as AtUriString,
+          createdAt: createdAt as DatetimeString,
+        });
+        await space.put(value, { rkey });
+      },
+      async delete(rkey) {
+        await space.delete(answer.$type, { rkey });
+      },
+    };
+  };
+}
+
 export function lexSpaceApi(options: SpaceOptions): SpaceApi {
   return {
     async findExisting(agent, recipient) {
@@ -118,6 +149,7 @@ export function createLexInboxSpaces(
     restore: (did) => oauthClient.restore(did),
     bot: () => botSession.agent(),
     openRepo: openSpaceQuestionRepo(options),
+    openAnswers: openSpaceAnswerRepo(options),
     spaceApi: lexSpaceApi(options),
   });
 }

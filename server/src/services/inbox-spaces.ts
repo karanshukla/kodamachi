@@ -4,6 +4,7 @@ import type { Logger } from "pino";
 
 import { type Database } from "../database/db";
 import { INBOX_SPACE_SCOPE } from "../lib/contracts";
+import { AnswerHistory, type OpenAnswerRepo } from "./answer-history";
 import { DualWriteInboxStore } from "./dual-write-inbox-store";
 import { InboxDrain, type DrainOutcome } from "./inbox-drain";
 import { KyselyDrainMarker } from "./inbox-drain-marker";
@@ -61,6 +62,7 @@ export interface InboxSpacesDeps {
   restore(did: string): Promise<RecipientSession | null | undefined>;
   bot(): Promise<AccountAgent>;
   openRepo: OpenQuestionRepo;
+  openAnswers: OpenAnswerRepo;
   spaceApi: SpaceApi;
   /** Only for tests: the clock the retry cooldown runs on. */
   now?: () => number;
@@ -72,6 +74,7 @@ export const DRAIN_RETRY_COOLDOWN_MS = 5 * 60 * 1000;
 /** Everything the inbox-space migration needs, built once at boot. */
 export interface InboxSpaces {
   store: InboxStore;
+  answers: AnswerHistory;
   /**
    * Provisions the signed-in user's space and drains their inbox into it, if their grant allows.
    * Concurrent calls for one user share a single run.
@@ -139,6 +142,7 @@ export function createInboxSpaces(
 
   return {
     store: new DualWriteInboxStore(table, new SpaceInboxStore(queue, owned), marker, logger),
+    answers: new AnswerHistory(directory, restore, deps.openAnswers),
     signIn: signInOnce,
     async ensureDrained(did) {
       try {

@@ -53,7 +53,9 @@ post answers to their feed. Bluesky (AT Protocol) is both the identity provider
 causal link at the data layer. NF messages are ephemeral (centralised storage only
 until ATProto ships private PDS data, then the NF DB goes away entirely). Any feature
 associating an NF message with a Bluesky post must use localStorage — never persist
-that link server-side.
+that link server-side. The one exception is the Responses history: a question, its answer
+and the post's URI, kept in the user's own inbox space, never in our DB, and without the
+message's tid.
 
 ## Runtime: Bun everywhere, Node only for Playwright
 
