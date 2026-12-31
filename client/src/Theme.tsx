@@ -154,9 +154,8 @@ const appTheme = createTheme({
   // A filled primary control's label comes from --mantine-color-primary-contrast,
   // which Mantine only computes per scheme with autoContrast on.
   autoContrast: true,
-  // Mantine v9 styles Anchor, UnstyledButton (NavLink/Menu.Item), Button, and
-  // ActionIcon with `cursor: var(--mantine-cursor-type)` and defaults that to
-  // "default", overriding the browser's native pointer cursor on <a> links.
+  // Mantine defaulted this to "default" before 9.9.2, which overrode the
+  // browser's native pointer cursor on <a> links.
   cursorType: "pointer",
   colors: {
     navy,
