@@ -1,7 +1,6 @@
 import {
   ActionIcon,
   Alert,
-  Box,
   Center,
   Group,
   Loader,
@@ -85,7 +84,7 @@ export default function Responses() {
   }
 
   return (
-    <Box maw={720}>
+    <>
       <Group justify="space-between" wrap="nowrap" mb="lg">
         <Title order={1}>{messages.common.shortcuts.responses}</Title>
         <Tooltip label={copy.refresh} withArrow position="left" openDelay={500}>
@@ -148,6 +147,6 @@ export default function Responses() {
         destructive
         loading={removing}
       />
-    </Box>
+    </>
   );
 }
