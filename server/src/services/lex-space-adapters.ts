@@ -81,10 +81,8 @@ export function lexSpaceApi(options: SpaceOptions): SpaceApi {
       return spaces[0]?.space;
     },
     async create(agent) {
-      const space = await SpaceClient.createSpace(agent, inbox, {
-        ...options,
-        policy: memberspace.policy.$build({}),
-      });
+      const policy = memberspace.policy.$build({});
+      const space = await SpaceClient.createSpace(agent, inbox, { policy }, options);
       return space.uri.toString() as SpaceRefString;
     },
     async addWriter(agent, space, did) {
