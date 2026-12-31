@@ -1,10 +1,28 @@
-import { Alert, Box, Center, Loader, Paper, Stack, Text, Title } from "@mantine/core";
+import {
+  ActionIcon,
+  Alert,
+  Box,
+  Center,
+  Group,
+  Loader,
+  Paper,
+  Stack,
+  Text,
+  Title,
+  Tooltip,
+} from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { IconRefresh } from "@tabler/icons-react";
 import { useState } from "react";
 
 import { useSession } from "../api/authService";
 import { usePostStats } from "../api/postStatsService";
-import { useRemoveResponse, useResponses } from "../api/responseService";
+import {
+  usePinResponse,
+  useRemoveResponse,
+  useResponses,
+  type PostedResponse,
+} from "../api/responseService";
 import { useUserSettings } from "../api/settingsService";
 import { ConfirmationModal } from "../components/ConfirmationModal";
 import { Mascot } from "../components/Mascot";
@@ -19,13 +37,32 @@ export default function Responses() {
   const copy = messages.responsesPage;
   usePageTitle(messages.common.shortcuts.responses);
   const { data: session, isLoading: sessionLoading } = useSession();
-  const { data, error } = useResponses(session?.did ?? null);
-  const { data: stats } = usePostStats(data?.responses.map((r) => r.post) ?? []);
+  const { data, error, isFetching, refetch } = useResponses(session?.did ?? null);
+  const postStats = usePostStats(data?.responses.map((r) => r.post) ?? []);
   const { data: userSettings } = useUserSettings();
   const { mutate: removeResponse, isPending: removing } = useRemoveResponse();
+  const { mutate: pinResponse, isPending: pinning, variables: pinChange } = usePinResponse();
   const [rkeyToRemove, setRkeyToRemove] = useState<string | null>(null);
 
+  const refresh = () => {
+    refetch();
+    postStats.refetch();
+  };
+
   const closeModal = () => setRkeyToRemove(null);
+
+  const togglePin = ({ rkey, pinned }: PostedResponse) =>
+    pinResponse(
+      { rkey, pinned: !pinned },
+      {
+        onError: (err) =>
+          notifications.show({
+            title: copy.pinErrorTitle,
+            message: resolveApiErrorMessage(err, messages),
+            color: "red",
+          }),
+      }
+    );
 
   const confirmRemove = () => {
     removeResponse(rkeyToRemove!, {
@@ -49,9 +86,20 @@ export default function Responses() {
 
   return (
     <Box maw={720}>
-      <Title order={1} mb="lg">
-        {messages.common.shortcuts.responses}
-      </Title>
+      <Group justify="space-between" wrap="nowrap" mb="lg">
+        <Title order={1}>{messages.common.shortcuts.responses}</Title>
+        <Tooltip label={copy.refresh} withArrow position="left" openDelay={500}>
+          <ActionIcon
+            variant="subtle"
+            size="lg"
+            aria-label={copy.refresh}
+            loading={isFetching || postStats.isFetching}
+            onClick={refresh}
+          >
+            <IconRefresh size={20} stroke={1.5} />
+          </ActionIcon>
+        </Tooltip>
+      </Group>
 
       {data ? (
         data.responses.length > 0 ? (
@@ -60,9 +108,11 @@ export default function Responses() {
               <ResponseCard
                 key={response.rkey}
                 response={response}
-                stats={stats && (stats[response.post] ?? null)}
+                stats={postStats.data && (postStats.data[response.post] ?? null)}
                 profile={session?.profile}
                 defaultClientId={userSettings?.defaultClient ?? null}
+                pinning={pinning && pinChange.rkey === response.rkey}
+                onTogglePin={() => togglePin(response)}
                 onRemove={() => setRkeyToRemove(response.rkey)}
               />
             ))}

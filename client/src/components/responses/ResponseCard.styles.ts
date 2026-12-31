@@ -20,3 +20,9 @@ export const answerColumn: CSSProperties = {
   flex: 1,
   minWidth: 0,
 };
+
+export const disabledButton: CSSProperties = {
+  background: "transparent",
+  cursor: "not-allowed",
+  opacity: 0.45,
+};

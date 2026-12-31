@@ -61,6 +61,11 @@ export const de = {
     reposts: "Reposts",
     replies: "Antworten",
     postUnavailable: "Post nicht verfügbar",
+    pin: "Antwort anheften",
+    unpin: "Antwort lösen",
+    unpinToRemove: "Zum Entfernen erst lösen",
+    pinErrorTitle: "Fehler beim Anheften",
+    refresh: "Aktualisieren",
   },
   messagesPage: {
     themeUpdateErrorTitle: "Fehler beim Aktualisieren des Themes",
@@ -460,6 +465,7 @@ export const de = {
       RESPONSES_FETCH_FAILED: "Wir konnten deine Antworten nicht laden. Bitte versuche es erneut.",
       RESPONSE_REMOVE_FAILED:
         "Wir konnten diese Antwort nicht entfernen. Bitte versuche es erneut.",
+      RESPONSE_PIN_FAILED: "Wir konnten das nicht ändern. Bitte versuche es erneut.",
       BLUESKY_POST_FAILED:
         "Wir konnten deine Antwort nicht auf Bluesky posten. Bitte versuche es erneut.",
       ACCOUNT_DELETE_FAILED:

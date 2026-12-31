@@ -30,6 +30,7 @@ const RESPONSE = {
 const fetchPosts = vi.fn();
 const get = vi.spyOn(apiClient, "get");
 const remove = vi.spyOn(apiClient, "delete");
+const post = vi.spyOn(apiClient, "post");
 
 function mockSession(data: object | undefined, isLoading = false) {
   vi.mocked(authService.useSession).mockReturnValue({ data, isLoading } as any);
@@ -52,6 +53,7 @@ describe("Responses", () => {
     mockSettings();
     get.mockResolvedValue({ available: true, responses: [RESPONSE] });
     remove.mockResolvedValue({ success: true });
+    post.mockResolvedValue({ success: true });
     fetchPosts.mockRejectedValue(new Error("offline"));
     vi.stubGlobal("fetch", fetchPosts);
   });
@@ -139,6 +141,55 @@ describe("Responses", () => {
     get.mockRejectedValue({ error: "RESPONSES_FETCH_FAILED", status: 500 });
     renderWithProviders(<Responses />);
     expect(await screen.findByText(en.errors.codes.RESPONSES_FETCH_FAILED)).toBeInTheDocument();
+  });
+
+  it.each([
+    [false, copy.pin],
+    [true, copy.unpin],
+  ])("toggles a response whose pin is %s", async (pinned, label) => {
+    get.mockResolvedValue({ available: true, responses: [{ ...RESPONSE, pinned }] });
+    renderWithProviders(<Responses />);
+    fireEvent.click(await screen.findByRole("button", { name: label }));
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith("/responses/3k1/pin", { pinned: !pinned })
+    );
+  });
+
+  it("does not offer to remove a pinned response", async () => {
+    get.mockResolvedValue({ available: true, responses: [{ ...RESPONSE, pinned: true }] });
+    renderWithProviders(<Responses />);
+    fireEvent.click(await screen.findByRole("button", { name: copy.unpinToRemove }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: copy.remove })).not.toBeInTheDocument();
+  });
+
+  it("shows only the response being pinned as busy", async () => {
+    post.mockReturnValue(new Promise(() => {}));
+    get.mockResolvedValue({ available: true, responses: [RESPONSE, { ...RESPONSE, rkey: "3k2" }] });
+    renderWithProviders(<Responses />);
+    const [first, second] = await screen.findAllByRole("button", { name: copy.pin });
+    fireEvent.click(first);
+    await waitFor(() => expect(first).toBeDisabled());
+    expect(second).toBeEnabled();
+  });
+
+  it("reports a failed pin", async () => {
+    post.mockRejectedValue({ error: "RESPONSE_PIN_FAILED", status: 500 });
+    renderWithProviders(<Responses />);
+    fireEvent.click(await screen.findByRole("button", { name: copy.pin }));
+    expect(await screen.findByText(en.errors.codes.RESPONSE_PIN_FAILED)).toBeInTheDocument();
+  });
+
+  it("refreshes the responses and their counts", async () => {
+    renderWithProviders(<Responses />);
+    const refresh = await screen.findByRole("button", { name: copy.refresh });
+    await screen.findByRole("article");
+    await waitFor(() => expect(refresh).toBeEnabled());
+    get.mockClear();
+    fetchPosts.mockClear();
+    fireEvent.click(refresh);
+    await waitFor(() => expect(get).toHaveBeenCalledWith("/responses"));
+    await waitFor(() => expect(fetchPosts).toHaveBeenCalledTimes(1));
   });
 
   it("removes a response once confirmed", async () => {

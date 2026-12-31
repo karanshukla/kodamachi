@@ -17,6 +17,11 @@ type Main = {
   answer: string;
   post: l.AtUriString;
   createdAt: l.DatetimeString;
+
+  /**
+   * Kept first in the list, and not removable until unpinned.
+   */
+  pinned?: boolean;
 };
 
 export type { Main };
@@ -30,6 +35,7 @@ const main = /*#__PURE__*/ l.record<"any", Main>(
     answer: /*#__PURE__*/ l.string({ minLength: 1, maxLength: 2000 }),
     post: /*#__PURE__*/ l.string({ format: "at-uri" }),
     createdAt: /*#__PURE__*/ l.string({ format: "datetime" }),
+    pinned: /*#__PURE__*/ l.optional(/*#__PURE__*/ l.boolean()),
   })
 );
 

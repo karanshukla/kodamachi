@@ -14,7 +14,7 @@ const ANSWER = {
   createdAt: "2026-12-01T00:00:00.000Z",
 };
 
-function makeApp(answers?: { list?: any; remove?: any }) {
+function makeApp(answers?: { list?: any; remove?: any; setPinned?: any }) {
   const ctx = {
     logger: { error: mock() },
     spaces: answers && { answers },
@@ -59,6 +59,37 @@ describe("GET /responses", () => {
     const res = await makeApp({ list: down }).request("/responses", signedIn);
     assert.strictEqual(res.status, 500);
     assert.strictEqual((await res.json()).error, "RESPONSES_FETCH_FAILED");
+  });
+});
+
+describe("POST /responses/:rkey/pin", () => {
+  const pin = (init: { headers: any }, body: unknown = { pinned: true }) => ({
+    method: "POST",
+    headers: { ...init.headers, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+  test("returns 403 when no session", async () => {
+    const res = await makeApp().request("/responses/3kpost/pin", pin(signedOut));
+    assert.strictEqual(res.status, 403);
+  });
+
+  test("pins one of the signed-in user's own responses", async () => {
+    const setPinned = mock(async () => {});
+    const res = await makeApp({ setPinned }).request("/responses/3kpost/pin", pin(signedIn));
+    assert.deepStrictEqual(await res.json(), { success: true });
+    assert.deepStrictEqual(setPinned.mock.calls as unknown[], [["did:foo", "3kpost", true]]);
+  });
+
+  test("rejects a body that does not say whether to pin", async () => {
+    const res = await makeApp().request("/responses/3kpost/pin", pin(signedIn, {}));
+    assert.strictEqual(res.status, 400);
+  });
+
+  test("returns 500 and RESPONSE_PIN_FAILED when the space cannot be written", async () => {
+    const res = await makeApp({ setPinned: down }).request("/responses/3kpost/pin", pin(signedIn));
+    assert.strictEqual(res.status, 500);
+    assert.strictEqual((await res.json()).error, "RESPONSE_PIN_FAILED");
   });
 });
 

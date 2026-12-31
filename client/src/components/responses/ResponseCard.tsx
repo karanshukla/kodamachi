@@ -1,5 +1,22 @@
-import { ActionIcon, Anchor, Avatar, Box, Group, Paper, Text, VisuallyHidden } from "@mantine/core";
-import { IconHeart, IconMessageCircle, IconRepeat, IconTrash } from "@tabler/icons-react";
+import {
+  ActionIcon,
+  Anchor,
+  Avatar,
+  Box,
+  Group,
+  Paper,
+  Text,
+  Tooltip,
+  VisuallyHidden,
+} from "@mantine/core";
+import {
+  IconHeart,
+  IconMessageCircle,
+  IconPin,
+  IconPinned,
+  IconRepeat,
+  IconTrash,
+} from "@tabler/icons-react";
 
 import type { UserProfile } from "../../api/authService";
 import type { PostStats } from "../../api/postStatsService";
@@ -19,6 +36,8 @@ interface ResponseCardProps {
   stats: PostStats | null | undefined;
   profile: UserProfile | null | undefined;
   defaultClientId: string | null;
+  pinning: boolean;
+  onTogglePin: () => void;
   onRemove: () => void;
 }
 
@@ -27,10 +46,14 @@ export function ResponseCard({
   stats,
   profile,
   defaultClientId,
+  pinning,
+  onTogglePin,
   onRemove,
 }: ResponseCardProps) {
   const { responsesPage: copy, openInPicker } = useTranslations();
   const locale = useLocale();
+  const pinLabel = response.pinned ? copy.unpin : copy.pin;
+  const removeLabel = response.pinned ? copy.unpinToRemove : copy.remove;
   const name = profile?.displayName || profile?.handle;
   const destination = clientDestinationFor(
     postWaypointTargetFor(response.post, profile?.handle),
@@ -56,15 +79,32 @@ export function ResponseCard({
                 {formatTimestamp(response.createdAt, locale)}
               </Text>
             </Box>
-            <ActionIcon
-              variant="subtle"
-              color="danger"
-              size="lg"
-              aria-label={copy.remove}
-              onClick={onRemove}
-            >
-              <IconTrash size={18} stroke={1.5} />
-            </ActionIcon>
+            <Group gap={2} wrap="nowrap">
+              <Tooltip label={pinLabel} withArrow position="left" openDelay={500}>
+                <ActionIcon
+                  variant="subtle"
+                  size="lg"
+                  aria-label={pinLabel}
+                  loading={pinning}
+                  onClick={onTogglePin}
+                >
+                  {response.pinned ? <IconPinned size={18} /> : <IconPin size={18} stroke={1.5} />}
+                </ActionIcon>
+              </Tooltip>
+              <Tooltip label={removeLabel} withArrow position="left" openDelay={500}>
+                <ActionIcon
+                  variant="subtle"
+                  color="danger"
+                  size="lg"
+                  aria-label={removeLabel}
+                  aria-disabled={response.pinned}
+                  style={response.pinned ? styles.disabledButton : undefined}
+                  onClick={response.pinned ? undefined : onRemove}
+                >
+                  <IconTrash size={18} stroke={1.5} />
+                </ActionIcon>
+              </Tooltip>
+            </Group>
           </Group>
           <Text mt={6} style={styles.answer}>
             {response.answer}

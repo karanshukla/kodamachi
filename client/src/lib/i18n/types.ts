@@ -70,6 +70,11 @@ export interface ResponsesPageMessages {
   reposts: string;
   replies: string;
   postUnavailable: string;
+  pin: string;
+  unpin: string;
+  unpinToRemove: string;
+  pinErrorTitle: string;
+  refresh: string;
 }
 
 export interface MessagesPageMessages {
