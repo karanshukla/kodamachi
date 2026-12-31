@@ -230,6 +230,62 @@ describe("Messages (Hono)", () => {
       assert.deepStrictEqual(body, { isLoggedIn: false, profile: null, did: null });
     });
 
+    const POST_URI = "at://did:foo/app.bsky.feed.post/3kpost";
+
+    const respondRecordingWith = async (record: any, respondToMessage: any) => {
+      const made = makeApp({
+        oauthRestore: restoreSuccess,
+        spaces: {
+          store: {} as any,
+          answers: { record } as any,
+          signIn: mock(async () => undefined),
+          ensureDrained: mock(async () => {}),
+        },
+        serviceOverride: { respondToMessage },
+      });
+      const res = await made.app.request("/messages/respond", {
+        method: "POST",
+        headers: jsonHeaders(made.headers),
+        body: JSON.stringify(validBody),
+      });
+      return { res, ctx: made.ctx };
+    };
+
+    test("records the answer against its post without naming the message", async () => {
+      const record = mock(async (_did: string, _answer: any) => {});
+      await respondRecordingWith(
+        record,
+        mock(async () => ({ success: true, uri: POST_URI }))
+      );
+      const [did, { createdAt, ...answer }] = record.mock.calls[0];
+      assert.strictEqual(did, "did:foo");
+      assert.ok(!Number.isNaN(Date.parse(createdAt)));
+      assert.deepStrictEqual(answer, { question: "question", answer: "hi", post: POST_URI });
+    });
+
+    test("reports the reply as posted when recording the answer fails", async () => {
+      const { res, ctx } = await respondRecordingWith(
+        mock(async () => {
+          throw new Error("space host down");
+        }),
+        mock(async () => ({ success: true, uri: POST_URI }))
+      );
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual((ctx.logger.warn as any).mock.calls.length, 1);
+    });
+
+    test("records nothing when the reply did not post", async () => {
+      const record = mock(async () => {});
+      const { res } = await respondRecordingWith(
+        record,
+        mock(async () => {
+          throw new Error("Bluesky down");
+        })
+      );
+      assert.strictEqual(res.status, 500);
+      assert.strictEqual(record.mock.calls.length, 0);
+    });
+
     test("returns result on success", async () => {
       const { app, headers } = makeApp({ oauthRestore: restoreSuccess });
       const res = await app.request("/messages/respond", {
@@ -446,7 +502,12 @@ describe("Messages (Hono)", () => {
     test("starts the inbox space drain for the signed-in user before reading", async () => {
       const ensureDrained = mock(async () => {});
       const { app, headers } = makeApp({
-        spaces: { store: {} as any, signIn: mock(async () => undefined), ensureDrained },
+        spaces: {
+          store: {} as any,
+          answers: {} as any,
+          signIn: mock(async () => undefined),
+          ensureDrained,
+        },
       });
       await app.request("/messages/foo", { headers });
       assert.deepStrictEqual(ensureDrained.mock.calls, [["did:foo"]]);
@@ -655,6 +716,7 @@ describe("Messages (Hono)", () => {
 
     const noSpace = (signIn = mock(async () => undefined)) => ({
       store: {} as any,
+      answers: {} as any,
       signIn,
       ensureDrained: mock(async () => {}),
     });
@@ -669,7 +731,12 @@ describe("Messages (Hono)", () => {
       }));
       const { app, headers, service } = makeApp({
         oauthRestore: restoreSuccess,
-        spaces: { store: {} as any, signIn, ensureDrained: mock(async () => {}) },
+        spaces: {
+          store: {} as any,
+          answers: {} as any,
+          signIn,
+          ensureDrained: mock(async () => {}),
+        },
       });
       const res = await app.request("/messages/sync", { method: "POST", headers });
       const body = await res.json();

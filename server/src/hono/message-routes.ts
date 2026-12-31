@@ -124,6 +124,12 @@ export function createMessageHono(ctx: AppContext, deps: MessageDeps = {}): Hono
     return c.json(renderService.readStatus(c.req.param("renderId"), did));
   });
 
+  /**
+   * The history entry is written after the reply has posted, so failing to
+   * write it must not report the post as failed: a retry would post twice.
+   * @see [message-controller.test.ts](../tests/message-controller.test.ts) —
+   * "reports the reply as posted when recording the answer fails".
+   */
   app.post(
     "/messages/respond",
     validateJson(
@@ -177,6 +183,14 @@ export function createMessageHono(ctx: AppContext, deps: MessageDeps = {}): Hono
           replyTo,
           preRendered
         );
+        ctx.spaces?.answers
+          .record(did, {
+            question: original,
+            answer: response,
+            post: result.uri,
+            createdAt: new Date().toISOString(),
+          })
+          .catch((err) => ctx.logger.warn({ err, did }, "Failed to record the answer"));
         return c.json(result);
       } catch (err: unknown) {
         ctx.logger.error(

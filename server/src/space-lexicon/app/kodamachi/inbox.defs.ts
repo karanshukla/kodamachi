@@ -4,6 +4,7 @@
 
 import { l } from "@atproto/lex-schema";
 import * as InboxQuestion from "./inbox/question.defs.js";
+import * as InboxAnswer from "./inbox/answer.defs.js";
 
 const $nsid = "app.kodamachi.inbox";
 
@@ -11,9 +12,10 @@ type $nsid = typeof $nsid;
 
 export { $nsid };
 
-/** One space per recipient. The kodamachi bot queues questions in its own repo; the recipient's app moves them into the recipient's repo. */
+/** One space per recipient. The kodamachi bot queues questions in its own repo; the recipient's app moves them into the recipient's repo and keeps the recipient's answers there. */
 const main = /*#__PURE__*/ l.space("literal:inbox", $nsid, [
   /*#__PURE__*/ l.typedRef(() => InboxQuestion.main),
+  /*#__PURE__*/ l.typedRef(() => InboxAnswer.main),
 ]);
 
 export { main };

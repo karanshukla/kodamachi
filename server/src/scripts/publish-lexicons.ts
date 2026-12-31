@@ -1,6 +1,6 @@
 /**
  * Publishes the app's lexicons to the AT Protocol network: app.navyfragen.message and
- * the inbox space (app.kodamachi.inbox and its question record).
+ * the inbox space (app.kodamachi.inbox and its question and answer records).
  *
  * Each NSID is resolved through a DNS TXT record on its authority domain (the NSID
  * without its last segment, reversed, under `_lexicon.`), so set the records this
@@ -43,11 +43,12 @@ async function main() {
   console.log(`Logged in as ${handle} (${did})`);
 
   const lexiconsDir = join(fileURLToPath(import.meta.url), "../../../lexicons");
-  // The question record goes first so the space type never names a collection that
+  // The records go first so the space type never names a collection that
   // does not resolve yet.
   const files = [
     "message.json",
     "space/app.kodamachi.inbox.question.json",
+    "space/app.kodamachi.inbox.answer.json",
     "space/app.kodamachi.inbox.json",
   ];
   const authorities = new Set<string>();

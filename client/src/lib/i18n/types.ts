@@ -47,12 +47,25 @@ export interface CommonMessages {
     home: string;
     login: string;
     messages: string;
+    responses: string;
     settings: string;
     customise: string;
     focusCycleCards: string;
     navigateCards: string;
     closeExpandedCard: string;
   };
+}
+
+export interface ResponsesPageMessages {
+  notLoggedInMessage: string;
+  emptyTitle: string;
+  emptyBody: string;
+  unavailableTitle: string;
+  unavailableBody: string;
+  remove: string;
+  removeConfirmTitle: string;
+  removeConfirmMessage: string;
+  removeErrorTitle: string;
 }
 
 export interface MessagesPageMessages {
@@ -378,6 +391,7 @@ export interface UserMenuMessages {
 export interface Messages {
   errors: ErrorMessages;
   common: CommonMessages;
+  responsesPage: ResponsesPageMessages;
   messagesPage: MessagesPageMessages;
   inboxLinkCard: InboxLinkCardMessages;
   postingPreferences: PostingPreferencesMessages;

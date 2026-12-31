@@ -4,4 +4,5 @@
 
 export * from "./inbox.defs.js";
 export { main as default } from "./inbox.defs.js";
+export * as answer from "./inbox/answer.js";
 export * as question from "./inbox/question.js";

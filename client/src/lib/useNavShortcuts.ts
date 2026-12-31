@@ -6,6 +6,8 @@ const TEXT_ENTRY_TAGS = ["INPUT", "TEXTAREA", "SELECT"];
 const ROUTES: { key: string; path: string; private: boolean }[] = [
   { key: "H", path: "/", private: false },
   { key: "M", path: "/messages", private: true },
+  // R is taken: Alt+R cycles the question cards on Messages.
+  { key: "A", path: "/responses", private: true },
   { key: "C", path: "/customise", private: true },
   { key: "S", path: "/settings", private: true },
 ];

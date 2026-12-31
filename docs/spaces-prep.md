@@ -29,17 +29,24 @@ two repos: the bot's queue and the recipient's own.
   space: the recipient's repo plus whatever the bot queued since, each read with its
   own session, so no space credential is needed.
 - **Deleting.** A question is removed from both repos and the table.
+- **Answering.** Once the post is up, the question, the answer and the post's URI go into
+  the recipient's own repo as `app.kodamachi.inbox.answer`, keyed by the post's rkey. The
+  Responses page reads and removes them there, and nothing about them reaches our database.
+  The write is best effort, since the post is already public by then. A user with no space
+  gets no history, and answers from before this shipped are not backfilled. "Delete my
+  data" clears the whole repo, answers included.
 
 ## Code
 
 | Piece                                          | File                                                 |
 | ---------------------------------------------- | ---------------------------------------------------- |
-| Space type and question lexicons               | `server/lexicons/space/`                             |
+| Space type, question and answer lexicons       | `server/lexicons/space/`                             |
 | Generated `l.space()` schemas                  | `server/src/space-lexicon/` (`bun run lexgen:space`) |
 | One repo in a space; the two-repo inbox        | `server/src/services/space-inbox-store.ts`           |
 | Create the space, add the bot                  | `server/src/services/inbox-space-provisioner.ts`     |
 | Who has a space (`inbox_space`, migration 016) | `server/src/services/inbox-space-directory.ts`       |
 | The drain                                      | `server/src/services/inbox-drain.ts`                 |
+| The answered questions                         | `server/src/services/answer-history.ts`              |
 | Wiring, scope check, bot login                 | `server/src/services/inbox-spaces.ts`                |
 | Every `@atproto/lex-space` call                | `server/src/services/lex-space-adapters.ts`          |
 
@@ -64,10 +71,15 @@ The space lexicons sit in their own directory because `bun run lexgen`
 4. **Publish the lexicons, before step 3.** A PDS that supports spaces resolves the
    space type before it grants the scope, and refuses with `invalid_scope` ("Unable to
    retrieve space declarations") if it cannot, which blocks sign-in for those users.
-   `bun run publish-lexicons` in `server/` publishes the question record, then the
+   `bun run publish-lexicons` in `server/` publishes the question and answer records, then the
    space type, and prints the DNS TXT records to set: `_lexicon.kodamachi.app` and
    `_lexicon.inbox.kodamachi.app`, each `"did=<authority DID>"`, next to the existing
    `_lexicon.navyfragen.app`.
+
+**Adding a collection to the space type** needs the lexicons published again before the
+code that writes it is deployed. The scope stays `space:app.kodamachi.inbox`: the PDS
+expands it from the published space type when it issues or refreshes a token, so nobody has
+to sign in again. Until a user's token refreshes, writes to the new collection are refused.
 
 ## Settled in #228
 

@@ -16,6 +16,7 @@ import { createAuthHono } from "./hono/auth-routes";
 import { createMessageHono } from "./hono/message-routes";
 import { createNotificationHono } from "./hono/notification-routes";
 import { createProfileHono } from "./hono/profile-routes";
+import { createResponseHono } from "./hono/response-routes";
 import { createSettingsHono } from "./hono/settings-routes";
 import { perIpRateLimiter, sendRateLimiter } from "./hono/rate-limits";
 import { liveDidMiddleware, sessionMiddleware, type SessionVars } from "./hono/session-middleware";
@@ -98,6 +99,7 @@ const noStore: MiddlewareHandler = async (c, next) => {
 function mountDomainRoutes(app: Hono<{ Variables: SessionVars }>, ctx: AppContext): void {
   app.route("/", createAuthHono(ctx));
   app.route("/", createMessageHono(ctx));
+  app.route("/", createResponseHono(ctx));
   app.route("/", createProfileHono(ctx));
   app.route("/", createSettingsHono(ctx));
   app.route("/", createNotificationHono(ctx));

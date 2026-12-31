@@ -1,0 +1,132 @@
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { apiClient } from "../../api/apiClient";
+import * as authService from "../../api/authService";
+import * as settingsService from "../../api/settingsService";
+import { en } from "../../lib/i18n/en";
+import Responses from "../../pages/Responses";
+import { renderWithProviders } from "../testUtils";
+
+vi.mock("../../api/authService", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../api/authService")>()),
+  useSession: vi.fn(),
+}));
+vi.mock("../../api/settingsService", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../api/settingsService")>()),
+  useUserSettings: vi.fn(),
+}));
+
+const copy = en.responsesPage;
+const DID = "did:plc:alice";
+const RESPONSE = {
+  rkey: "3k1",
+  question: "Tabs or spaces?",
+  answer: "Spaces.",
+  post: `at://${DID}/app.bsky.feed.post/3k1`,
+  createdAt: "2026-12-30T10:00:00Z",
+};
+
+const get = vi.spyOn(apiClient, "get");
+const remove = vi.spyOn(apiClient, "delete");
+
+function mockSession(data: object | undefined, isLoading = false) {
+  vi.mocked(authService.useSession).mockReturnValue({ data, isLoading } as any);
+}
+
+function mockSettings(data?: object) {
+  vi.mocked(settingsService.useUserSettings).mockReturnValue({ data } as any);
+}
+
+async function confirmRemoval() {
+  fireEvent.click(await screen.findByRole("button", { name: copy.remove }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: copy.remove }));
+}
+
+describe("Responses", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockSession({ isLoggedIn: true, did: DID, profile: { handle: "alice.test" } });
+    mockSettings();
+    get.mockResolvedValue({ available: true, responses: [RESPONSE] });
+    remove.mockResolvedValue({ success: true });
+  });
+
+  it("asks a signed-out visitor to log in", () => {
+    mockSession({ isLoggedIn: false, did: null });
+    renderWithProviders(<Responses />);
+    expect(screen.getByText(copy.notLoggedInMessage)).toBeInTheDocument();
+    expect(get).not.toHaveBeenCalled();
+  });
+
+  it("does not claim the visitor is signed out while the session loads", () => {
+    mockSession(undefined, true);
+    renderWithProviders(<Responses />);
+    expect(screen.queryByText(copy.notLoggedInMessage)).not.toBeInTheDocument();
+  });
+
+  it("shows each question with its answer and a link to the post", async () => {
+    renderWithProviders(<Responses />);
+    const card = await screen.findByRole("article");
+    expect(card).toHaveTextContent("Tabs or spaces?");
+    expect(card).toHaveTextContent("Spaces.");
+    expect(within(card).getByRole("link")).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^https:\/\/bsky\.app\/profile\/.+\/post\/3k1$/)
+    );
+  });
+
+  it("opens the post in the client the user picked", async () => {
+    mockSettings({ defaultClient: "blacksky" });
+    renderWithProviders(<Responses />);
+    expect(await screen.findByRole("link")).toHaveTextContent(/blacksky/i);
+  });
+
+  it("leaves the link out when the post URI does not parse", async () => {
+    get.mockResolvedValue({ available: true, responses: [{ ...RESPONSE, post: "nonsense" }] });
+    renderWithProviders(<Responses />);
+    await screen.findByRole("article");
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("says when there is nothing answered yet", async () => {
+    get.mockResolvedValue({ available: true, responses: [] });
+    renderWithProviders(<Responses />);
+    expect(await screen.findByText(copy.emptyTitle)).toBeInTheDocument();
+  });
+
+  it("says when the account has no space to keep responses in", async () => {
+    get.mockResolvedValue({ available: false, responses: [] });
+    renderWithProviders(<Responses />);
+    expect(await screen.findByText(copy.unavailableTitle)).toBeInTheDocument();
+  });
+
+  it("reports a failed load", async () => {
+    get.mockRejectedValue({ error: "RESPONSES_FETCH_FAILED", status: 500 });
+    renderWithProviders(<Responses />);
+    expect(await screen.findByText(en.errors.codes.RESPONSES_FETCH_FAILED)).toBeInTheDocument();
+  });
+
+  it("removes a response once confirmed", async () => {
+    renderWithProviders(<Responses />);
+    await confirmRemoval();
+    await waitFor(() => expect(remove).toHaveBeenCalledWith("/responses/3k1"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("removes nothing when cancelled", async () => {
+    renderWithProviders(<Responses />);
+    fireEvent.click(await screen.findByRole("button", { name: copy.remove }));
+    fireEvent.click(await screen.findByRole("button", { name: en.common.cancel }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(remove).not.toHaveBeenCalled();
+  });
+
+  it("reports a failed removal", async () => {
+    remove.mockRejectedValue({ error: "RESPONSE_REMOVE_FAILED", status: 500 });
+    renderWithProviders(<Responses />);
+    await confirmRemoval();
+    expect(await screen.findByText(en.errors.codes.RESPONSE_REMOVE_FAILED)).toBeInTheDocument();
+  });
+});

@@ -37,12 +37,25 @@ export const fr = {
       home: "Accueil",
       login: "Connexion",
       messages: "Messages",
+      responses: "Réponses",
       settings: "Paramètres",
       customise: "Personnaliser",
       focusCycleCards: "Focus / parcourir les cartes",
       navigateCards: "Naviguer entre les cartes",
       closeExpandedCard: "Fermer la carte agrandie",
     },
+  },
+  responsesPage: {
+    notLoggedInMessage: "Connecte-toi pour voir tes réponses.",
+    emptyTitle: "Pas encore de réponses",
+    emptyBody: "Les questions auxquelles tu réponds seront désormais gardées ici.",
+    unavailableTitle: "Les réponses ne sont pas encore disponibles",
+    unavailableBody:
+      "Elles sont gardées dans un espace privé de ton compte, et le serveur de ton compte n'en a pas encore.",
+    remove: "Retirer la réponse",
+    removeConfirmTitle: "Retirer la réponse ?",
+    removeConfirmMessage: "Elle sera retirée de ton historique. Le post reste en ligne.",
+    removeErrorTitle: "Erreur lors du retrait de la réponse",
   },
   messagesPage: {
     themeUpdateErrorTitle: "Erreur lors de la mise à jour du thème",
@@ -433,6 +446,8 @@ export const fr = {
       MESSAGE_SEND_FAILED: "Nous n'avons pas pu envoyer ton message. Réessaie.",
       MESSAGE_NOT_FOUND: "Nous n'avons pas trouvé ce message.",
       MESSAGE_DELETE_FAILED: "Nous n'avons pas pu supprimer ce message. Réessaie.",
+      RESPONSES_FETCH_FAILED: "Nous n'avons pas pu charger tes réponses. Réessaie.",
+      RESPONSE_REMOVE_FAILED: "Nous n'avons pas pu retirer cette réponse. Réessaie.",
       BLUESKY_POST_FAILED: "Nous n'avons pas pu publier ta réponse sur Bluesky. Réessaie.",
       ACCOUNT_DELETE_FAILED: "Nous n'avons pas pu supprimer les données de ton compte. Réessaie.",
       RENDER_QUESTION_NOT_IN_INBOX: "Cette question n'est plus dans ta boîte de réception.",
@@ -451,7 +466,7 @@ export const fr = {
   },
   privacyPage: {
     title: "Confidentialité",
-    updated: "Mis à jour le 10 décembre 2026",
+    updated: "Mis à jour le 31 décembre 2026",
     intro: (appName: string) =>
       `${appName} n'a ni publicité, ni statistiques, ni pistage, et ne vend ni ne partage tes données.`,
     signingIn: {
@@ -467,7 +482,7 @@ export const fr = {
     inbox: {
       heading: "Ta boîte de réception",
       body: (appName: string) =>
-        `Les questions restent dans la base de données de ${appName} jusqu'à ce que tu les supprimes. Si le serveur de ton compte prend en charge les espaces, elles sont aussi gardées dans un espace privé de ton compte Bluesky.`,
+        `Les questions restent dans la base de données de ${appName} jusqu'à ce que tu les supprimes. Si le serveur de ton compte prend en charge les espaces, elles sont aussi gardées dans un espace privé de ton compte Bluesky, avec celles auxquelles tu as répondu et tes réponses.`,
     },
     notifications: {
       heading: "Notifications",
@@ -477,7 +492,7 @@ export const fr = {
     deleting: {
       heading: "Suppression",
       body: (appName: string) =>
-        `Supprimer une question l'efface partout où ${appName} l'a enregistrée. « Supprimer mes données », dans les réglages, efface tes questions, tes réglages et les copies sur ton compte Bluesky. Les réponses que tu as publiées restent sur Bluesky jusqu'à ce que tu les y supprimes.`,
+        `Supprimer une question l'efface de ta boîte de réception partout où ${appName} l'a enregistrée. Si tu y as répondu, la copie dans Réponses reste jusqu'à ce que tu l'y retires. « Supprimer mes données », dans les réglages, efface tes questions, tes réglages et les copies sur ton compte Bluesky. Les réponses que tu as publiées restent sur Bluesky jusqu'à ce que tu les y supprimes.`,
     },
     bluesky: {
       heading: "Bluesky",

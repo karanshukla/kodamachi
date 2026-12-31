@@ -38,12 +38,25 @@ export const de = {
       home: "Start",
       login: "Anmelden",
       messages: "Nachrichten",
+      responses: "Antworten",
       settings: "Einstellungen",
       customise: "Anpassen",
       focusCycleCards: "Karten fokussieren / durchblättern",
       navigateCards: "Zwischen Karten navigieren",
       closeExpandedCard: "Erweiterte Karte schließen",
     },
+  },
+  responsesPage: {
+    notLoggedInMessage: "Bitte melde dich an, um deine Antworten zu sehen.",
+    emptyTitle: "Noch keine Antworten",
+    emptyBody: "Fragen, die du ab jetzt beantwortest, werden hier aufbewahrt.",
+    unavailableTitle: "Antworten sind noch nicht verfügbar",
+    unavailableBody:
+      "Sie liegen in einem privaten Space in deinem Konto, und dein Kontoserver hat noch keinen.",
+    remove: "Antwort entfernen",
+    removeConfirmTitle: "Antwort entfernen?",
+    removeConfirmMessage: "Sie wird aus deinem Verlauf entfernt. Der Post bleibt online.",
+    removeErrorTitle: "Fehler beim Entfernen der Antwort",
   },
   messagesPage: {
     themeUpdateErrorTitle: "Fehler beim Aktualisieren des Themes",
@@ -440,6 +453,9 @@ export const de = {
       MESSAGE_SEND_FAILED: "Wir konnten deine Nachricht nicht senden. Bitte versuche es erneut.",
       MESSAGE_NOT_FOUND: "Wir konnten diese Nachricht nicht finden.",
       MESSAGE_DELETE_FAILED: "Wir konnten diese Nachricht nicht löschen. Bitte versuche es erneut.",
+      RESPONSES_FETCH_FAILED: "Wir konnten deine Antworten nicht laden. Bitte versuche es erneut.",
+      RESPONSE_REMOVE_FAILED:
+        "Wir konnten diese Antwort nicht entfernen. Bitte versuche es erneut.",
       BLUESKY_POST_FAILED:
         "Wir konnten deine Antwort nicht auf Bluesky posten. Bitte versuche es erneut.",
       ACCOUNT_DELETE_FAILED:
@@ -461,7 +477,7 @@ export const de = {
   },
   privacyPage: {
     title: "Datenschutz",
-    updated: "Aktualisiert am 10. Dezember 2026",
+    updated: "Aktualisiert am 31. Dezember 2026",
     intro: (appName: string) =>
       `${appName} hat keine Werbung, keine Analyse und kein Tracking und verkauft oder teilt deine Daten nicht.`,
     signingIn: {
@@ -477,7 +493,7 @@ export const de = {
     inbox: {
       heading: "Dein Posteingang",
       body: (appName: string) =>
-        `Fragen bleiben in der Datenbank von ${appName}, bis du sie löschst. Unterstützt dein Kontoserver Spaces, werden sie außerdem in einem privaten Space in deinem Bluesky-Konto gespeichert.`,
+        `Fragen bleiben in der Datenbank von ${appName}, bis du sie löschst. Unterstützt dein Kontoserver Spaces, werden sie außerdem in einem privaten Space in deinem Bluesky-Konto gespeichert, zusammen mit den beantworteten Fragen und deinen Antworten.`,
     },
     notifications: {
       heading: "Benachrichtigungen",
@@ -487,7 +503,7 @@ export const de = {
     deleting: {
       heading: "Löschen",
       body: (appName: string) =>
-        `Eine gelöschte Frage verschwindet überall, wo ${appName} sie gespeichert hat. „Meine Daten löschen“ in den Einstellungen entfernt deine Fragen, deine Einstellungen und die Kopien in deinem Bluesky-Konto. Antworten, die du gepostet hast, bleiben auf Bluesky, bis du sie dort löschst.`,
+        `Eine gelöschte Frage verschwindet aus deinem Posteingang, überall, wo ${appName} sie gespeichert hat. Hast du sie beantwortet, bleibt die Kopie unter „Antworten“, bis du sie dort entfernst. „Meine Daten löschen“ in den Einstellungen entfernt deine Fragen, deine Einstellungen und die Kopien in deinem Bluesky-Konto. Antworten, die du gepostet hast, bleiben auf Bluesky, bis du sie dort löschst.`,
     },
     bluesky: {
       heading: "Bluesky",
