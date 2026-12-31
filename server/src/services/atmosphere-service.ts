@@ -1,4 +1,4 @@
-import { safeFetchWrap } from "@atproto-labs/fetch-node";
+import { createSafeFetch } from "@atproto-labs/fetch-node";
 import {
   buildWaypointsForParsed,
   parseURI,
@@ -126,7 +126,7 @@ export class AtmosphereService {
   constructor(
     private idResolver: AtprotoDataResolver,
     private logger: Logger,
-    private fetchImpl: (url: string, init: RequestInit) => Promise<Response> = safeFetchWrap()
+    private fetchImpl: (url: string, init: RequestInit) => Promise<Response> = createSafeFetch()
   ) {}
 
   /**

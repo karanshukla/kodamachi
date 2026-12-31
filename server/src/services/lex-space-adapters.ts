@@ -1,5 +1,5 @@
 import { createDidResolver } from "@atproto-labs/did-resolver";
-import { safeFetchWrap } from "@atproto-labs/fetch-node";
+import { createSafeFetch } from "@atproto-labs/fetch-node";
 import { Client } from "@atproto/lex-client";
 import { PasswordSession } from "@atproto/lex-password-session";
 import type { DatetimeString } from "@atproto/lex-schema";
@@ -30,14 +30,13 @@ import type { OpenQuestionRepo, SpaceOptions } from "./space-inbox-store";
 
 export function defaultSpaceOptions(): SpaceOptions {
   // The defaults (512 kB, 10 s) are too tight to pull a whole inbox.
-  const safe = safeFetchWrap({ responseMaxSize: 64 * 1024 * 1024, timeout: 60_000 });
-  // safeFetchWrap refuses redirect "follow", the lex-rpc default; XRPC never
-  // needs to follow one, so refuse it instead of failing every request.
-  const fetch = (input: RequestInfo | URL, init?: RequestInit) =>
+  const safe = createSafeFetch({ responseMaxSize: 64 * 1024 * 1024, timeout: 60_000 });
+  // lex-rpc asks to follow redirects by default; XRPC never needs to, so refuse them.
+  const safeFetch = (input: RequestInfo | URL, init?: RequestInit) =>
     safe(input, { ...init, redirect: init?.redirect === "manual" ? "manual" : "error" });
   return {
-    fetch: fetch as typeof globalThis.fetch,
-    didResolver: createDidResolver({ fetch: safe }),
+    safeFetch: safeFetch as typeof globalThis.fetch,
+    didResolver: createDidResolver({ fetch: safe, safeFetch: safe }),
   };
 }
 
