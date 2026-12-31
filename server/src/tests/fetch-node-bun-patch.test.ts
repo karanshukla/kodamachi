@@ -5,7 +5,11 @@ import { afterAll, beforeAll, describe, it, mock } from "bun:test";
 import { createSafeFetch, createUnicastFetch } from "@atproto-labs/fetch-node";
 
 import * as inbox from "../space-lexicon/app/kodamachi/inbox";
-import { defaultSpaceOptions, openSpaceQuestionRepo } from "../services/lex-space-adapters";
+import {
+  defaultSpaceOptions,
+  lexSpaceApi,
+  openSpaceQuestionRepo,
+} from "../services/lex-space-adapters";
 
 /** What the patched `@atproto-labs/fetch-node` must block on Bun: docs/testing-notes.md. */
 
@@ -233,5 +237,12 @@ describe("lex-space adapters", () => {
     const did = "did:plc:z72i7hdynmk6r22z27h6tvur" as const;
     const agent = { did, fetchHandler: async () => new Response() };
     assert.doesNotThrow(() => openRepo(`at:space/${did}/${inbox.$spaceType}/inbox`, agent));
+  });
+
+  it("creates a space with the same safe fetch", async () => {
+    const did = "did:plc:z72i7hdynmk6r22z27h6tvur" as const;
+    const space = `at:space/${did}/${inbox.$spaceType}/inbox`;
+    const agent = { did, fetchHandler: async () => Response.json({ space }) };
+    assert.strictEqual(await lexSpaceApi(defaultSpaceOptions()).create(agent), space);
   });
 });
