@@ -1,6 +1,7 @@
 import {
   Alert,
   Button,
+  Drawer,
   Menu,
   Modal,
   Notification,
@@ -148,6 +149,9 @@ const FLOATING_SHADOW = "0 16px 34px -22px rgba(16,34,74,0.5)"; /* i18n-allow */
 const MODAL_SHADOW = "0 24px 50px -24px rgba(16,34,74,0.4)"; /* i18n-allow */
 const TOAST_SHADOW = "0 10px 24px -18px rgba(16,34,74,0.5)"; /* i18n-allow */
 
+/** Mantine paints this header the page colour, which only matches a card in light mode. */
+const OVERLAY_HEADER = { backgroundColor: "var(--ds-surface)" };
+
 const appTheme = createTheme({
   primaryColor: "primary",
   primaryShade: 6,
@@ -237,9 +241,12 @@ const appTheme = createTheme({
     Modal: Modal.extend({
       styles: {
         content: { borderRadius: "var(--ds-radius-card)" },
+        header: OVERLAY_HEADER,
         title: { fontWeight: 600, fontSize: 17 },
       },
     }),
+
+    Drawer: Drawer.extend({ styles: { header: OVERLAY_HEADER } }),
 
     Alert: Alert.extend({
       styles: (_theme, props) => ({
