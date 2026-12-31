@@ -1,17 +1,18 @@
 import dotenv from "dotenv";
-import { bool, cleanEnv, host, num, port, str, testOnly } from "envalid";
+import { bool, cleanEnv, host, num, port, str } from "envalid";
 
 dotenv.config();
 
 export const env = cleanEnv(process.env, {
   NODE_ENV: str({
-    devDefault: testOnly("test"),
+    testDefault: "test",
     choices: ["development", "production", "test"],
   }),
-  HOST: host({ devDefault: testOnly("localhost") }),
-  PORT: port({ devDefault: testOnly(3000) }),
+  HOST: host({ testDefault: "localhost" }),
+  PORT: port({ testDefault: 3000 }),
   PUBLIC_URL: str({ default: "" }),
-  DB_PATH: str({ devDefault: ":memory:" }),
+  // SQLite only; ignored when POSTGRESQL_URL is set
+  DB_PATH: str({ default: "", devDefault: ":memory:" }),
   POSTGRESQL_URL: str({ devDefault: "" }),
   PG_POOL_MAX: num({
     default: 20,
@@ -24,7 +25,7 @@ export const env = cleanEnv(process.env, {
   }),
   COOKIE_SECRET: str({ devDefault: "00000000000000000000000000000000" }),
   CLIENT_URL: str({
-    devDefault: testOnly("http://localhost:5173"),
+    testDefault: "http://localhost:5173",
     desc: "URL of the frontend client",
   }),
   EXPORT_HTML_URL: str({
