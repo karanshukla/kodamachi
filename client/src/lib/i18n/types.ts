@@ -66,6 +66,15 @@ export interface ResponsesPageMessages {
   removeConfirmTitle: string;
   removeConfirmMessage: string;
   removeErrorTitle: string;
+  likes: string;
+  reposts: string;
+  replies: string;
+  postUnavailable: string;
+  pin: string;
+  unpin: string;
+  unpinToRemove: string;
+  pinErrorTitle: string;
+  refresh: string;
 }
 
 export interface MessagesPageMessages {

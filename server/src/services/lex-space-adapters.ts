@@ -81,17 +81,18 @@ export function openSpaceAnswerRepo(options: SpaceOptions): OpenAnswerRepo {
         const answers: Answer[] = [];
         for await (const record of space.listAll(answer.$type)) {
           if (!record.valid) continue;
-          const { question, answer: text, post, createdAt } = record.value;
-          answers.push({ rkey: record.rkey, question, answer: text, post, createdAt });
+          const { question, answer: text, post, createdAt, pinned } = record.value;
+          answers.push({ rkey: record.rkey, question, answer: text, post, createdAt, pinned });
         }
         return answers;
       },
-      async put({ rkey, question, answer: text, post, createdAt }) {
+      async put({ rkey, question, answer: text, post, createdAt, pinned }) {
         const value = answer.$build({
           question,
           answer: text,
           post: post as AtUriString,
           createdAt: createdAt as DatetimeString,
+          ...(pinned && { pinned }),
         });
         await space.put(value, { rkey });
       },

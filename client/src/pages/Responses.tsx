@@ -1,7 +1,6 @@
 import {
   ActionIcon,
   Alert,
-  Anchor,
   Box,
   Center,
   Group,
@@ -10,22 +9,27 @@ import {
   Stack,
   Text,
   Title,
+  Tooltip,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconTrash } from "@tabler/icons-react";
+import { IconRefresh } from "@tabler/icons-react";
 import { useState } from "react";
 
 import { useSession } from "../api/authService";
-import { useRemoveResponse, useResponses, type PostedResponse } from "../api/responseService";
+import { usePostStats } from "../api/postStatsService";
+import {
+  usePinResponse,
+  useRemoveResponse,
+  useResponses,
+  type PostedResponse,
+} from "../api/responseService";
 import { useUserSettings } from "../api/settingsService";
 import { ConfirmationModal } from "../components/ConfirmationModal";
 import { Mascot } from "../components/Mascot";
-import { formatTimestamp } from "../lib/formatTimestamp";
-import { useLocale, useTranslations } from "../lib/i18n";
+import { ResponseCard } from "../components/responses/ResponseCard";
+import { useTranslations } from "../lib/i18n";
 import { resolveApiErrorMessage } from "../lib/i18n/apiErrors";
 import { usePageTitle } from "../lib/usePageTitle";
-import { clientDestinationFor } from "../lib/waypointClients";
-import { postWaypointTargetFor } from "../lib/waypointTarget";
 import * as styles from "./Responses.styles";
 
 export default function Responses() {
@@ -33,12 +37,32 @@ export default function Responses() {
   const copy = messages.responsesPage;
   usePageTitle(messages.common.shortcuts.responses);
   const { data: session, isLoading: sessionLoading } = useSession();
-  const { data, error } = useResponses(session?.did ?? null);
+  const { data, error, isFetching, refetch } = useResponses(session?.did ?? null);
+  const postStats = usePostStats(data?.responses.map((r) => r.post) ?? []);
   const { data: userSettings } = useUserSettings();
   const { mutate: removeResponse, isPending: removing } = useRemoveResponse();
+  const { mutate: pinResponse, isPending: pinning, variables: pinChange } = usePinResponse();
   const [rkeyToRemove, setRkeyToRemove] = useState<string | null>(null);
 
+  const refresh = () => {
+    refetch();
+    postStats.refetch();
+  };
+
   const closeModal = () => setRkeyToRemove(null);
+
+  const togglePin = ({ rkey, pinned }: PostedResponse) =>
+    pinResponse(
+      { rkey, pinned: !pinned },
+      {
+        onError: (err) =>
+          notifications.show({
+            title: copy.pinErrorTitle,
+            message: resolveApiErrorMessage(err, messages),
+            color: "red",
+          }),
+      }
+    );
 
   const confirmRemove = () => {
     removeResponse(rkeyToRemove!, {
@@ -62,9 +86,20 @@ export default function Responses() {
 
   return (
     <Box maw={720}>
-      <Title order={1} mb="lg">
-        {messages.common.shortcuts.responses}
-      </Title>
+      <Group justify="space-between" wrap="nowrap" mb="lg">
+        <Title order={1}>{messages.common.shortcuts.responses}</Title>
+        <Tooltip label={copy.refresh} withArrow position="left" openDelay={500}>
+          <ActionIcon
+            variant="subtle"
+            size="lg"
+            aria-label={copy.refresh}
+            loading={isFetching || postStats.isFetching}
+            onClick={refresh}
+          >
+            <IconRefresh size={20} stroke={1.5} />
+          </ActionIcon>
+        </Tooltip>
+      </Group>
 
       {data ? (
         data.responses.length > 0 ? (
@@ -73,8 +108,11 @@ export default function Responses() {
               <ResponseCard
                 key={response.rkey}
                 response={response}
-                handle={session?.profile?.handle}
+                stats={postStats.data && (postStats.data[response.post] ?? null)}
+                profile={session?.profile}
                 defaultClientId={userSettings?.defaultClient ?? null}
+                pinning={pinning && pinChange.rkey === response.rkey}
+                onTogglePin={() => togglePin(response)}
                 onRemove={() => setRkeyToRemove(response.rkey)}
               />
             ))}
@@ -111,58 +149,5 @@ export default function Responses() {
         loading={removing}
       />
     </Box>
-  );
-}
-
-interface ResponseCardProps {
-  response: PostedResponse;
-  handle?: string;
-  defaultClientId: string | null;
-  onRemove: () => void;
-}
-
-function ResponseCard({ response, handle, defaultClientId, onRemove }: ResponseCardProps) {
-  const { responsesPage: copy, openInPicker } = useTranslations();
-  const locale = useLocale();
-  const destination = clientDestinationFor(
-    postWaypointTargetFor(response.post, handle),
-    defaultClientId
-  );
-
-  return (
-    <Paper withBorder p="md" component="article">
-      <Group justify="space-between" wrap="nowrap" mb={4}>
-        <Text fz={12} c="dimmed">
-          {formatTimestamp(response.createdAt, locale)}
-        </Text>
-        <ActionIcon
-          variant="subtle"
-          color="danger"
-          size="lg"
-          aria-label={copy.remove}
-          onClick={onRemove}
-        >
-          <IconTrash size={18} stroke={1.5} />
-        </ActionIcon>
-      </Group>
-      <Text fw={600} style={styles.postedText}>
-        {response.question}
-      </Text>
-      <Text mt={6} style={styles.postedText}>
-        {response.answer}
-      </Text>
-      {destination && (
-        <Anchor
-          href={destination.url}
-          target="_blank"
-          rel="noreferrer"
-          fz={14}
-          mt="sm"
-          display="inline-block"
-        >
-          {openInPicker.openInLabel(destination.name)}
-        </Anchor>
-      )}
-    </Paper>
   );
 }

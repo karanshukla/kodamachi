@@ -66,6 +66,36 @@ describe("AnswerHistory", () => {
     );
   });
 
+  test("lists a pinned answer before newer ones, until it is unpinned", async () => {
+    directory.spaces.set(ALICE, spaceOf(ALICE));
+    await history.record(ALICE, answered("older", "2026-12-01T00:00:00.000Z"));
+    await history.record(ALICE, answered("newer", "2026-12-02T00:00:00.000Z"));
+    const rkeys = async () => (await history.list(ALICE))?.map((a) => a.rkey);
+
+    await history.setPinned(ALICE, "older", true);
+    assert.deepStrictEqual(await rkeys(), ["older", "newer"]);
+
+    await history.setPinned(ALICE, "older", false);
+    assert.deepStrictEqual(await rkeys(), ["newer", "older"]);
+  });
+
+  test("keeps the rest of the answer when pinning it", async () => {
+    directory.spaces.set(ALICE, spaceOf(ALICE));
+    await history.record(ALICE, answered("p1"));
+
+    await history.setPinned(ALICE, "p1", true);
+
+    assert.deepStrictEqual(await history.list(ALICE), [
+      { rkey: "p1", ...answered("p1"), pinned: true },
+    ]);
+  });
+
+  test("refuses to pin an answer that is not there", async () => {
+    await assert.rejects(() => history.setPinned(ALICE, "p1", true), /No answer p1/);
+    directory.spaces.set(ALICE, spaceOf(ALICE));
+    await assert.rejects(() => history.setPinned(ALICE, "p1", true), /No answer p1/);
+  });
+
   test("removes one answer and leaves the rest", async () => {
     directory.spaces.set(ALICE, spaceOf(ALICE));
     await history.record(ALICE, answered("p1"));
