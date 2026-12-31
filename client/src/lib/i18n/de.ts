@@ -57,6 +57,10 @@ export const de = {
     removeConfirmTitle: "Antwort entfernen?",
     removeConfirmMessage: "Sie wird aus deinem Verlauf entfernt. Der Post bleibt online.",
     removeErrorTitle: "Fehler beim Entfernen der Antwort",
+    likes: "Likes",
+    reposts: "Reposts",
+    replies: "Antworten",
+    postUnavailable: "Post nicht verfügbar",
   },
   messagesPage: {
     themeUpdateErrorTitle: "Fehler beim Aktualisieren des Themes",

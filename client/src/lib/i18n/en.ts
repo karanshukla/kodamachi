@@ -45,6 +45,10 @@ export const en = {
     removeConfirmTitle: "Remove response?",
     removeConfirmMessage: "This removes it from your history. The post stays up.",
     removeErrorTitle: "Error removing response",
+    likes: "Likes",
+    reposts: "Reposts",
+    replies: "Replies",
+    postUnavailable: "Post unavailable",
   },
   messagesPage: {
     themeUpdateErrorTitle: "Error updating theme",

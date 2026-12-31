@@ -56,6 +56,10 @@ export const pt = {
     removeConfirmTitle: "Remover resposta?",
     removeConfirmMessage: "Ela será removida do seu histórico. O post continua no ar.",
     removeErrorTitle: "Erro ao remover resposta",
+    likes: "Curtidas",
+    reposts: "Reposts",
+    replies: "Respostas",
+    postUnavailable: "Post indisponível",
   },
   messagesPage: {
     themeUpdateErrorTitle: "Erro ao atualizar o tema",

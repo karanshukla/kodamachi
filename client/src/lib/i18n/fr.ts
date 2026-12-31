@@ -56,6 +56,10 @@ export const fr = {
     removeConfirmTitle: "Retirer la réponse ?",
     removeConfirmMessage: "Elle sera retirée de ton historique. Le post reste en ligne.",
     removeErrorTitle: "Erreur lors du retrait de la réponse",
+    likes: "J'aime",
+    reposts: "Reposts",
+    replies: "Réponses",
+    postUnavailable: "Post indisponible",
   },
   messagesPage: {
     themeUpdateErrorTitle: "Erreur lors de la mise à jour du thème",

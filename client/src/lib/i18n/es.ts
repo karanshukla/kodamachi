@@ -57,6 +57,10 @@ export const es = {
     removeConfirmTitle: "¿Quitar respuesta?",
     removeConfirmMessage: "Se quitará de tu historial. La publicación seguirá en línea.",
     removeErrorTitle: "Error al quitar la respuesta",
+    likes: "Me gusta",
+    reposts: "Republicaciones",
+    replies: "Respuestas",
+    postUnavailable: "Publicación no disponible",
   },
   messagesPage: {
     themeUpdateErrorTitle: "Error al actualizar el tema",

@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { apiClient } from "../../api/apiClient";
 import * as authService from "../../api/authService";
@@ -27,6 +27,7 @@ const RESPONSE = {
   createdAt: "2026-12-30T10:00:00Z",
 };
 
+const fetchPosts = vi.fn();
 const get = vi.spyOn(apiClient, "get");
 const remove = vi.spyOn(apiClient, "delete");
 
@@ -51,6 +52,12 @@ describe("Responses", () => {
     mockSettings();
     get.mockResolvedValue({ available: true, responses: [RESPONSE] });
     remove.mockResolvedValue({ success: true });
+    fetchPosts.mockRejectedValue(new Error("offline"));
+    vi.stubGlobal("fetch", fetchPosts);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("asks a signed-out visitor to log in", () => {
@@ -75,6 +82,32 @@ describe("Responses", () => {
       "href",
       expect.stringMatching(/^https:\/\/bsky\.app\/profile\/.+\/post\/3k1$/)
     );
+  });
+
+  it("shows how the post is doing", async () => {
+    fetchPosts.mockResolvedValue(
+      Response.json({
+        posts: [{ uri: RESPONSE.post, likeCount: 1204, repostCount: 1, replyCount: 2 }],
+      })
+    );
+    renderWithProviders(<Responses />);
+    expect(await screen.findByTitle(copy.likes)).toHaveTextContent("Likes 1,204");
+    expect(screen.getByTitle(copy.reposts)).toHaveTextContent("Reposts 1");
+    expect(screen.getByTitle(copy.replies)).toHaveTextContent("Replies 2");
+  });
+
+  it("says when Bluesky no longer has the post", async () => {
+    fetchPosts.mockResolvedValue(Response.json({ posts: [] }));
+    renderWithProviders(<Responses />);
+    expect(await screen.findByText(copy.postUnavailable)).toBeInTheDocument();
+  });
+
+  it("does not call the post unavailable when Bluesky cannot be reached", async () => {
+    renderWithProviders(<Responses />);
+    await screen.findByRole("article");
+    await waitFor(() => expect(fetchPosts).toHaveBeenCalled());
+    expect(screen.queryByText(copy.postUnavailable)).not.toBeInTheDocument();
+    expect(screen.queryByTitle(copy.likes)).not.toBeInTheDocument();
   });
 
   it("opens the post in the client the user picked", async () => {
