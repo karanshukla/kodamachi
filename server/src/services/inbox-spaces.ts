@@ -91,7 +91,8 @@ export interface InboxSpaces {
 
 /**
  * @see [inbox-spaces.test.ts](../tests/inbox-spaces.test.ts) — "provisions and
- * drains a user who granted the inbox space" and "leaves a user without the
+ * drains a user who granted the inbox space", "keeps the bot's own inbox when it
+ * signs in again" and "leaves a user without the
  * grant on the table". `ensureDrained`: "drains an undrained user on first
  * read", "does not drain a user who is already drained", "starts one drain for
  * concurrent reads", "does not retry a failed drain within the cooldown" and
@@ -113,19 +114,19 @@ export function createInboxSpaces(
   };
   const queue = new SpaceRepoInboxStore(directory, deps.bot, deps.openRepo);
   const owned = new SpaceRepoInboxStore(directory, restore, deps.openRepo);
-  const provisioner = new InboxSpaceProvisioner(
-    directory,
-    async () => (await deps.bot()).did,
-    deps.spaceApi
-  );
+  const botDid = async () => (await deps.bot()).did;
+  const provisioner = new InboxSpaceProvisioner(directory, botDid, deps.spaceApi);
   const drain = new InboxDrain(owned, table, marker, logger, queue);
+  // The bot's queue in its own space is its inbox, so emptying one empties the other.
+  const botInboxDrain = new InboxDrain(owned, table, marker, logger);
 
   const signIn = async (did: string): Promise<DrainOutcome | undefined> => {
     const session = await restore(did);
     const { scope } = await session.getTokenInfo();
     if (!grantsInboxSpace(scope)) return undefined;
     await provisioner.ensure(did, session);
-    return await drain.run(did, new Agent(session));
+    const inboxDrain = did === (await botDid()) ? botInboxDrain : drain;
+    return await inboxDrain.run(did, new Agent(session));
   };
 
   const inFlight = new Map<string, Promise<DrainOutcome | undefined>>();

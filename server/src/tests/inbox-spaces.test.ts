@@ -129,6 +129,23 @@ describe("createInboxSpaces", () => {
     assert.deepStrictEqual(repos.tids(spaceOf(ALICE), ALICE), ["t1"]);
   });
 
+  test("keeps the bot's own inbox when it signs in again", async () => {
+    await db.insertInto("user_profile").values({ did: BOT, createdAt: "2026-12-01" }).execute();
+    restored = { did: BOT, fetchHandler: legacyPds, getTokenInfo: async () => ({ scope }) };
+    spaceApi.create.mockImplementation(async () => spaceOf(BOT));
+    await spaces.store.putIgnoringDuplicates(BOT, [
+      { tid: "t1", message: "asked the bot", createdAt: "2026-12-01T00:00:00.000Z" },
+    ]);
+
+    await spaces.signIn(BOT);
+    await spaces.signIn(BOT);
+
+    assert.deepStrictEqual(
+      (await spaces.store.list(BOT)).map((m) => m.tid),
+      ["t1"]
+    );
+  });
+
   test("keeps a user's answers in their own repo in their space", async () => {
     await spaces.signIn(ALICE);
 
